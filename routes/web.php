@@ -54,8 +54,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [LogoutController::class, 'destroy'])->name('logout');
 
     Route::middleware('has.layanan')->group(function () {
-        // Dashboard Hub (Launcher 5 Modul per Layanan)
+        // Dashboard Hub (Launcher 5 Modul per Layanan) & Pengaturan Layanan
         Route::get('/layanan/{layanan}/manajemen', Dashboard::class)->name('layanan.dashboard');
+        Route::get('/layanan/{layanan}/pengaturan', \App\Livewire\Layanan\LayananPengaturan::class)
+            ->middleware('role:operator')
+            ->name('layanan.pengaturan');
 
         // Modul Manajemen Risiko (Konteks & Formulir)
         Route::prefix('manajemen-risiko')->group(function () {

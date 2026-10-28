@@ -93,6 +93,19 @@ Dokumen ini memuat catatan arsitektur dan riwayat perubahan penting agar agen AI
 
 ---
 
+### 8. Pengaturan & Penghapusan Layanan (Gaya GitHub Repository)
+- **Navigasi Halaman Layanan**: Halaman layanan memiliki bar tab horizontal `[5 Modul Manajemen] | [Pengaturan]` melalui partial `resources/views/livewire/layanan/partials/layanan-header-tabs.blade.php`.
+- **Halaman Pengaturan (`App\Livewire\Layanan\LayananPengaturan`)**:
+  - Hanya dapat diakses oleh operator pemilik layanan (`created_by === auth()->id()`).
+  - Memiliki sidebar 3 bagian: **Umum** (pengaturan cepat status & prioritas), **Data 5 Modul** (rekapitulasi data dari `App\Services\LayananRingkasanData`), dan **Zona Berbahaya** (Hentikan Layanan & Hapus Layanan).
+- **Aturan Penghapusan Layanan**:
+  - **Layanan kosong (salah input)**: Operator dapat langsung melakukan *soft delete* dengan mengetik ulang nama layanan.
+  - **Layanan berisi data modul**: Menampilkan ringkasan dampak ke-5 modul, menawarkan opsi non-destruktif **Hentikan Layanan** (`status_layanan = 'dihentikan'`), dan mewajibkan konfirmasi berlapis (ketik ulang nama layanan + centang paham dampak) sebelum *soft delete*.
+  - *Soft delete* pada `Layanan` tidak menyentuh tabel anak (`mr_konteks`, `mpn_konteks`, `mpr_konteks`); seluruh data modul otomatis tersembunyi dan kembali utuh 100% saat Admin melakukan **Pulihkan** di `TrashIndex`.
+  - **Hapus Permanen (`forceDelete`)**: Khusus Admin melalui `TrashIndex`. Hook `Layanan::deleting` otomatis memanggil `App\Services\LampiranCleaner::untukLayanan()` untuk menghapus berkas fisik dan baris polimorfik `mr_lampiran` milik `MrRisiko`, `MrPemantauanRisiko`, dan `MprLogbook` sebelum cascade delete database berjalan.
+
+---
+
 ## 🗄️ Struktur Migrasi Database (Total 65 File)
 
 Seluruh migrasi tambahan (patch alter table, drop table sementara, placeholder data migrasi) telah dibersihkan dan disusun ulang dari awal (*clean slate*) sesuai urutan dependensi foreign key:

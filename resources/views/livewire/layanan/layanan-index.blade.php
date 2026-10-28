@@ -20,6 +20,17 @@
 
 
 
+        @if(($jumlahTerhapus ?? 0) > 0)
+            <div class="mb-6 rounded-xl border border-border bg-surface-soft px-4 py-3 flex items-center gap-3 text-xs text-muted">
+                <svg class="w-4 h-4 text-muted shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span>
+                    Terdapat <strong class="text-text">{{ $jumlahTerhapus }} layanan</strong> yang telah dihapus di Tempat Sampah. Layanan yang terhapus beserta data modulnya dapat dipulihkan melalui Admin.
+                </span>
+            </div>
+        @endif
+
         {{-- Empty state --}}
         @if($totalLayanan === 0)
             <div class="rounded-2xl border border-border bg-surface-soft p-16 text-center">

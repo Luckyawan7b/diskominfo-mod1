@@ -30,9 +30,9 @@ class PerencanaanForm extends Component
 
     public const TABS = [
         'implementasi'           => '3.1 Implementasi',
+        'sumber_daya'            => '3.1.1 Sumber Daya',
+        'indikator_keberhasilan' => '3.1.2 Indikator Keberhasilan',
         'strategi'               => '3.2 Strategi',
-        'sumber_daya'            => '3.1 Sumber Daya',
-        'indikator_keberhasilan' => '3.1 Indikator Keberhasilan',
         'stakeholder'            => '3.3 Stakeholder',
         'komunikasi'             => '3.4 Komunikasi',
         'pelatihan'              => '3.5 Pelatihan',
@@ -99,7 +99,7 @@ class PerencanaanForm extends Component
 
         $this->sumberDayaBlocks = $this->perubahan->sumberDaya()
             ->get()
-            ->map(fn (MprSumberDaya $s) => [
+            ->map(fn(MprSumberDaya $s) => [
                 'id'               => $s->id,
                 'jenis'            => $s->jenis ?? '',
                 'deskripsi'        => $s->deskripsi ?? '',
@@ -111,7 +111,7 @@ class PerencanaanForm extends Component
 
         $this->indikatorBlocks = $this->perubahan->indikatorKeberhasilan()
             ->get()
-            ->map(fn (MprIndikatorKeberhasilan $ik) => [
+            ->map(fn(MprIndikatorKeberhasilan $ik) => [
                 'id'        => $ik->id,
                 'indikator' => $ik->indikator ?? '',
                 'satuan'    => $ik->satuan ?? '',
@@ -123,7 +123,7 @@ class PerencanaanForm extends Component
         $this->stakeholderBlocks = $this->perubahan->stakeholder()
             ->orderBy('id')
             ->get()
-            ->map(fn (MprStakeholder $st) => [
+            ->map(fn(MprStakeholder $st) => [
                 'id'                          => $st->id,
                 'nama_stakeholder'            => $st->nama_stakeholder ?? '',
                 'ref_kategori_stakeholder_id' => $st->ref_kategori_stakeholder_id,
@@ -135,7 +135,7 @@ class PerencanaanForm extends Component
         $this->komunikasiBlocks = $this->perubahan->komunikasi()
             ->orderBy('id')
             ->get()
-            ->map(fn (MprKomunikasi $k) => [
+            ->map(fn(MprKomunikasi $k) => [
                 'id'                 => $k->id,
                 'informasi'          => $k->informasi ?? '',
                 'pengirim'           => $k->pengirim ?? '',
@@ -148,7 +148,7 @@ class PerencanaanForm extends Component
         $this->pelatihanBlocks = $this->perubahan->pelatihan()
             ->orderBy('id')
             ->get()
-            ->map(fn (MprPelatihan $p) => [
+            ->map(fn(MprPelatihan $p) => [
                 'id'                  => $p->id,
                 'nama_pelatihan'      => $p->nama_pelatihan ?? '',
                 'target_peserta'      => $p->target_peserta ?? '',

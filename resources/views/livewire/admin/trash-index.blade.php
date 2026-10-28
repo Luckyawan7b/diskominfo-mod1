@@ -147,6 +147,38 @@
                     <p class="text-sm font-medium text-text break-words">{{ $confirmingForceDeleteName }}</p>
                 </div>
 
+                @if($confirmingForceDeleteType === 'layanan' && !empty($forceDeleteRingkasan))
+                    @if(!$forceDeleteRingkasan['kosong'])
+                        <div class="rounded-lg bg-danger/10 border border-danger/30 p-3 space-y-2">
+                            <p class="text-xs font-semibold text-danger">
+                                Peringatan: {{ $forceDeleteRingkasan['total_item'] }} data pada {{ $forceDeleteRingkasan['jumlah_modul_terisi'] }} modul beserta lampiran fisiknya akan ikut terhapus permanen!
+                            </p>
+                            <ul class="text-xs text-text space-y-1">
+                                @foreach($forceDeleteRingkasan['modul'] as $m)
+                                    @if($m['terisi'])
+                                        @php
+                                            $butir = [];
+                                            foreach ($m['rincian'] as $k => $jml) {
+                                                if ($jml > 0) {
+                                                    $butir[] = $jml . ' ' . ($m['label_rincian'][$k] ?? $k);
+                                                }
+                                            }
+                                        @endphp
+                                        <li class="flex justify-between gap-2">
+                                            <span class="font-medium text-text-strong">{{ $m['kode'] }}</span>
+                                            <span class="text-muted text-right">{{ implode(', ', $butir) }}</span>
+                                        </li>
+                                    @endif
+                                @endforeach
+                            </ul>
+                        </div>
+                    @else
+                        <div class="rounded-lg bg-surface-soft border border-border p-2.5 text-xs text-muted">
+                            Layanan ini tidak memiliki data pada ke-5 modul.
+                        </div>
+                    @endif
+                @endif
+
                 <div>
                     <label class="block text-xs font-medium text-text mb-1">
                         Ketik ulang nama di bawah ini untuk mengkonfirmasi:

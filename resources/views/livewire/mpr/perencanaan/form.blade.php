@@ -148,109 +148,7 @@
         </form>
     </div>
 
-    {{-- TAB 2: STRATEGI (1:1) --}}
-    <div class="{{ $activeTab === 'strategi' ? 'block' : 'hidden' }}" id="panel-strategi">
-        <form wire:submit="saveStrategi" class="space-y-6">
-            {{-- Strategi IT --}}
-            <div class="rounded-xl border border-border bg-surface p-6 space-y-5">
-                <div>
-                    <h2 class="text-base font-bold text-text-strong">Strategi IT & Rollback Plan (3.2)</h2>
-                    <p class="text-xs text-muted mt-0.5">Pilih strategi deployment teknis serta rencana pemulihan (rollback) bila terjadi kegagalan.</p>
-                </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-text uppercase tracking-wider mb-1">Strategi IT (Tabel 3b)</label>
-                    <select wire:model.live="ref_strategi_it_id" id="ref_strategi_it_id" @disabled(!$isEditable)
-                        class="w-full rounded-lg border border-border bg-field px-4 py-2.5 text-text text-sm focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-60">
-                        <option value="">— Pilih Strategi IT —</option>
-                        @foreach($strategiItList as $it)
-                            <option value="{{ $it->id }}">{{ $it->nama }}</option>
-                        @endforeach
-                    </select>
-                    @error('ref_strategi_it_id') <p class="mt-1.5 text-sm text-danger">{{ $message }}</p> @enderror
-
-                    @if($selectedStrategiIt && filled($selectedStrategiIt->deskripsi))
-                        <div class="mt-3 rounded-lg border border-info/30 bg-info/10 px-4 py-3 text-xs text-text" id="info-strategi-it">
-                            <p class="font-semibold text-info mb-1">Uraian {{ $selectedStrategiIt->nama }}:</p>
-                            <p>{{ $selectedStrategiIt->deskripsi }}</p>
-                        </div>
-                    @endif
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div>
-                        <label class="block text-xs font-semibold text-text uppercase tracking-wider mb-1">Deskripsi Penerapan Strategi IT</label>
-                        <x-textarea-auto wire:model="deskripsi_strategi_it" rows="3" :disabled="!$isEditable" />
-                        @error('deskripsi_strategi_it') <p class="mt-1.5 text-sm text-danger">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-text uppercase tracking-wider mb-1">Rollback Plan</label>
-                        <x-textarea-auto wire:model="rollback_plan" rows="3" :disabled="!$isEditable" />
-                        @error('rollback_plan') <p class="mt-1.5 text-sm text-danger">{{ $message }}</p> @enderror
-                    </div>
-                </div>
-            </div>
-
-            {{-- Strategi Organisasi --}}
-            <div class="rounded-xl border border-border bg-surface p-6 space-y-5">
-                <div>
-                    <h2 class="text-base font-bold text-text-strong">Strategi Organisasi (3.2)</h2>
-                    <p class="text-xs text-muted mt-0.5">Pilih pendekatan manajemen perubahan organisasi beserta detail penerapannya.</p>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-text uppercase tracking-wider mb-1">Pendekatan Strategi Organisasi (Tabel 3a)</label>
-                    <select wire:model.live="ref_strategi_organisasi_id" id="ref_strategi_organisasi_id" @disabled(!$isEditable)
-                        class="w-full rounded-lg border border-border bg-field px-4 py-2.5 text-text text-sm focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-60">
-                        <option value="">— Pilih Strategi Organisasi —</option>
-                        @foreach($strategiOrgList as $so)
-                            <option value="{{ $so->id }}">{{ $so->nama }}</option>
-                        @endforeach
-                    </select>
-                    @error('ref_strategi_organisasi_id') <p class="mt-1.5 text-sm text-danger">{{ $message }}</p> @enderror
-                </div>
-
-                @if($selectedStrategiOrg && $selectedStrategiOrg->kegiatan->isNotEmpty())
-                    <div class="rounded-lg border border-border bg-surface-soft p-4" id="panduan-kegiatan-organisasi">
-                        <p class="text-xs font-semibold text-text-strong uppercase tracking-wider mb-2">
-                            Panduan 8 Kegiatan Acuan — {{ $selectedStrategiOrg->nama }}
-                        </p>
-                        <ol class="list-decimal ml-5 space-y-1 text-xs text-text">
-                            @foreach($selectedStrategiOrg->kegiatan as $keg)
-                                <li>{{ $keg->teks }}</li>
-                            @endforeach
-                        </ol>
-                    </div>
-                @endif
-
-                <div>
-                    <label class="block text-xs font-semibold text-text uppercase tracking-wider mb-1">Detail Strategi Organisasi</label>
-                    <x-textarea-auto wire:model="detail_strategi_organisasi" rows="3" :disabled="!$isEditable" />
-                    @error('detail_strategi_organisasi') <p class="mt-1.5 text-sm text-danger">{{ $message }}</p> @enderror
-                </div>
-
-                @if($isEditable)
-                    <div class="flex justify-end pt-4 border-t border-border">
-                        <button type="submit" id="simpan-strategi"
-                            wire:loading.attr="disabled"
-                            wire:target="saveStrategi"
-                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-sm font-semibold text-white shadow transition-all cursor-pointer">
-                            <span wire:loading.remove wire:target="saveStrategi">
-                                Simpan Strategi
-                            </span>
-                            <span wire:loading.inline-flex wire:target="saveStrategi" class="items-center gap-2">
-                                <svg class="w-4 h-4 animate-spin text-white shrink-0" fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-                                </svg>
-                                <span>Menyimpan...</span>
-                            </span>
-                        </button>
-                    </div>
-                @endif
-            </div>
-        </form>
-    </div>
 
     {{-- TAB 3: SUMBER DAYA (Repeater + Reorder) --}}
     <div class="{{ $activeTab === 'sumber_daya' ? 'block' : 'hidden' }}" id="panel-sumber-daya">
@@ -388,6 +286,110 @@
                 </x-repeater-item>
             @endforeach
         </x-repeater>
+    </div>
+
+    {{-- TAB 2: STRATEGI (1:1) --}}
+    <div class="{{ $activeTab === 'strategi' ? 'block' : 'hidden' }}" id="panel-strategi">
+        <form wire:submit="saveStrategi" class="space-y-6">
+            {{-- Strategi IT --}}
+            <div class="rounded-xl border border-border bg-surface p-6 space-y-5">
+                <div>
+                    <h2 class="text-base font-bold text-text-strong">Strategi IT & Rollback Plan (3.2)</h2>
+                    <p class="text-xs text-muted mt-0.5">Pilih strategi deployment teknis serta rencana pemulihan (rollback) bila terjadi kegagalan.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-text uppercase tracking-wider mb-1">Strategi IT (Tabel 3b)</label>
+                    <select wire:model.live="ref_strategi_it_id" id="ref_strategi_it_id" @disabled(!$isEditable)
+                        class="w-full rounded-lg border border-border bg-field px-4 py-2.5 text-text text-sm focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-60">
+                        <option value="">— Pilih Strategi IT —</option>
+                        @foreach($strategiItList as $it)
+                            <option value="{{ $it->id }}">{{ $it->nama }}</option>
+                        @endforeach
+                    </select>
+                    @error('ref_strategi_it_id') <p class="mt-1.5 text-sm text-danger">{{ $message }}</p> @enderror
+
+                    @if($selectedStrategiIt && filled($selectedStrategiIt->deskripsi))
+                        <div class="mt-3 rounded-lg border border-info/30 bg-info/10 px-4 py-3 text-xs text-text" id="info-strategi-it">
+                            <p class="font-semibold text-info mb-1">Uraian {{ $selectedStrategiIt->nama }}:</p>
+                            <p>{{ $selectedStrategiIt->deskripsi }}</p>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-xs font-semibold text-text uppercase tracking-wider mb-1">Deskripsi Penerapan Strategi IT</label>
+                        <x-textarea-auto wire:model="deskripsi_strategi_it" rows="3" :disabled="!$isEditable" />
+                        @error('deskripsi_strategi_it') <p class="mt-1.5 text-sm text-danger">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-text uppercase tracking-wider mb-1">Rollback Plan</label>
+                        <x-textarea-auto wire:model="rollback_plan" rows="3" :disabled="!$isEditable" />
+                        @error('rollback_plan') <p class="mt-1.5 text-sm text-danger">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            </div>
+
+            {{-- Strategi Organisasi --}}
+            <div class="rounded-xl border border-border bg-surface p-6 space-y-5">
+                <div>
+                    <h2 class="text-base font-bold text-text-strong">Strategi Organisasi (3.2)</h2>
+                    <p class="text-xs text-muted mt-0.5">Pilih pendekatan manajemen perubahan organisasi beserta detail penerapannya.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-text uppercase tracking-wider mb-1">Pendekatan Strategi Organisasi (Tabel 3a)</label>
+                    <select wire:model.live="ref_strategi_organisasi_id" id="ref_strategi_organisasi_id" @disabled(!$isEditable)
+                        class="w-full rounded-lg border border-border bg-field px-4 py-2.5 text-text text-sm focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-60">
+                        <option value="">— Pilih Strategi Organisasi —</option>
+                        @foreach($strategiOrgList as $so)
+                            <option value="{{ $so->id }}">{{ $so->nama }}</option>
+                        @endforeach
+                    </select>
+                    @error('ref_strategi_organisasi_id') <p class="mt-1.5 text-sm text-danger">{{ $message }}</p> @enderror
+                </div>
+
+                @if($selectedStrategiOrg && $selectedStrategiOrg->kegiatan->isNotEmpty())
+                    <div class="rounded-lg border border-border bg-surface-soft p-4" id="panduan-kegiatan-organisasi">
+                        <p class="text-xs font-semibold text-text-strong uppercase tracking-wider mb-2">
+                            Panduan 8 Kegiatan Acuan — {{ $selectedStrategiOrg->nama }}
+                        </p>
+                        <ol class="list-decimal ml-5 space-y-1 text-xs text-text">
+                            @foreach($selectedStrategiOrg->kegiatan as $keg)
+                                <li>{{ $keg->teks }}</li>
+                            @endforeach
+                        </ol>
+                    </div>
+                @endif
+
+                <div>
+                    <label class="block text-xs font-semibold text-text uppercase tracking-wider mb-1">Detail Strategi Organisasi</label>
+                    <x-textarea-auto wire:model="detail_strategi_organisasi" rows="3" :disabled="!$isEditable" />
+                    @error('detail_strategi_organisasi') <p class="mt-1.5 text-sm text-danger">{{ $message }}</p> @enderror
+                </div>
+
+                @if($isEditable)
+                    <div class="flex justify-end pt-4 border-t border-border">
+                        <button type="submit" id="simpan-strategi"
+                            wire:loading.attr="disabled"
+                            wire:target="saveStrategi"
+                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-sm font-semibold text-white shadow transition-all cursor-pointer">
+                            <span wire:loading.remove wire:target="saveStrategi">
+                                Simpan Strategi
+                            </span>
+                            <span wire:loading.inline-flex wire:target="saveStrategi" class="items-center gap-2">
+                                <svg class="w-4 h-4 animate-spin text-white shrink-0" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                                </svg>
+                                <span>Menyimpan...</span>
+                            </span>
+                        </button>
+                    </div>
+                @endif
+            </div>
+        </form>
     </div>
 
     {{-- TAB 5: STAKEHOLDER (Repeater) --}}

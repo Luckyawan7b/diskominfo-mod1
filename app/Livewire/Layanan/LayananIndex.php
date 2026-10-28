@@ -47,10 +47,15 @@ class LayananIndex extends Component
                 ->get();
         }
 
+        $jumlahTerhapus = $user->isOperator()
+            ? Layanan::onlyTrashed()->where('created_by', $user->id)->count()
+            : 0;
+
         return view('livewire.layanan.layanan-index', [
-            'prioritas'    => $prioritas,
-            'reguler'      => $reguler,
-            'totalLayanan' => $prioritas->count() + $reguler->count(),
+            'prioritas'      => $prioritas,
+            'reguler'        => $reguler,
+            'totalLayanan'   => $prioritas->count() + $reguler->count(),
+            'jumlahTerhapus' => $jumlahTerhapus,
         ]);
     }
 }

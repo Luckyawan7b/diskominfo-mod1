@@ -24,6 +24,7 @@ class TrashIndex extends Component
     public string  $confirmingForceDeleteType = '';
     public string  $confirmingForceDeleteName = '';
     public string  $forceDeleteInput          = '';
+    public array   $forceDeleteRingkasan      = [];
 
     /**
      * Whitelist mapping tab key → model class.
@@ -81,6 +82,14 @@ class TrashIndex extends Component
         $this->confirmingForceDeleteType = $type;
         $this->confirmingForceDeleteName = $name;
         $this->forceDeleteInput          = '';
+        $this->forceDeleteRingkasan      = [];
+
+        if ($type === 'layanan') {
+            $layanan = Layanan::onlyTrashed()->find($id);
+            if ($layanan) {
+                $this->forceDeleteRingkasan = app(\App\Services\LayananRingkasanData::class)->untuk($layanan, denganTerhapus: true);
+            }
+        }
     }
 
     public function closeForceDeleteModal(): void
@@ -89,6 +98,7 @@ class TrashIndex extends Component
         $this->confirmingForceDeleteType = '';
         $this->confirmingForceDeleteName = '';
         $this->forceDeleteInput          = '';
+        $this->forceDeleteRingkasan      = [];
     }
 
     public function executeForceDelete(): void
