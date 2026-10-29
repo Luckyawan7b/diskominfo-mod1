@@ -13,7 +13,18 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'SITERA'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Application Long Name
+    |--------------------------------------------------------------------------
+    |
+    | Nama panjang aplikasi, dipakai di halaman login & meta description.
+    |
+    */
+
+    'long_name' => env('APP_LONG_NAME', 'Sistem Informasi Terintegrasi Layanan Pemerintah Daerah'),
 
     /*
     |--------------------------------------------------------------------------

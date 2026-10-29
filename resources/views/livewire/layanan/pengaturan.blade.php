@@ -78,7 +78,7 @@
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-4 mb-5">
                             <div>
                                 <h2 class="text-lg font-bold text-text-strong">Identitas & Deskripsi Layanan</h2>
-                                <p class="text-xs text-muted mt-0.5">Informasi dasar katalog layanan SPBE (27 atribut lengkap).</p>
+                                <p class="text-xs text-muted mt-0.5">Informasi dasar katalog layanan (27 atribut lengkap).</p>
                             </div>
                             <a href="{{ route('layanan.edit', $layanan) }}"
                                class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-surface-soft hover:border-border-strong text-sm font-medium text-text transition-colors shrink-0">
@@ -157,7 +157,7 @@
                             <div>
                                 <h2 class="text-lg font-bold text-text-strong">Ringkasan Data 5 Modul</h2>
                                 <p class="text-xs text-muted mt-0.5">
-                                    Rekapitulasi dokumen dan transaksi yang tersimpan pada layanan ini di seluruh modul SPBE.
+                                    Rekapitulasi dokumen dan transaksi yang tersimpan pada layanan ini di seluruh modul SITERA.
                                 </p>
                             </div>
                             <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-soft border border-border text-xs font-medium text-text">

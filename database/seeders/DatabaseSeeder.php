@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             RefKategoriStakeholderSeeder::class,
             RefJenisResistensiSeeder::class,
             RefTingkatResistensiSeeder::class,
+            RefKriteriaBiaSeeder::class,
         ]);
 
         // ── Data dev/testing (jangan jalankan di production) ─────────────────

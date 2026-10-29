@@ -1,6 +1,6 @@
-# Sistem Informasi Manajemen Risiko & Layanan SPBE - Diskominfo
+# SITERA — Sistem Informasi Terintegrasi Layanan Pemerintah Daerah
 
-Aplikasi ini merupakan modul manajemen risiko dan katalog layanan Sistem Pemerintahan Berbasis Elektronik (SPBE) untuk **Pemerintah Daerah / Dinas (Perangkat Daerah)**, dikelola oleh Dinas Komunikasi dan Informatika (Diskominfo).
+**SITERA** adalah aplikasi manajemen risiko, manajemen pengetahuan, manajemen perubahan, dan katalog layanan berbasis kerangka Sistem Pemerintahan Berbasis Elektronik (SPBE) untuk **Pemerintah Daerah / Dinas (Perangkat Daerah)**, dikelola oleh Dinas Komunikasi dan Informatika (Diskominfo).
 
 ---
 

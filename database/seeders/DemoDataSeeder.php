@@ -3,10 +3,20 @@
 namespace Database\Seeders;
 
 use App\Models\Layanan;
+use App\Models\MkbAnalisisDampak;
+use App\Models\MkbKontak;
+use App\Models\MkbKonteks;
+use App\Models\MkbKritikalitas;
+use App\Models\MkbKritikalitasDetail;
+use App\Models\MkbStrategiPemulihan;
+use App\Models\MkbSumberDaya;
+use App\Models\MkbTim;
+use App\Models\MkbUjiCoba;
 use App\Models\MprAnalisisRisiko;
 use App\Models\MprKonteks;
 use App\Models\MprPerubahan;
 use App\Models\MrKonteks;
+use App\Models\MrLayananDigital;
 use App\Models\MrRisiko;
 use App\Models\MrSasaranUpr;
 use App\Models\RefAreaDampakOrg;
@@ -14,12 +24,14 @@ use App\Models\RefAspekPemdi;
 use App\Models\RefJenisResistensi;
 use App\Models\RefKategoriStakeholder;
 use App\Models\RefKlasifikasiPerubahan;
+use App\Models\RefKriteriaBia;
 use App\Models\RefLingkupPerubahan;
 use App\Models\RefStrategiIt;
 use App\Models\RefStrategiOrganisasi;
 use App\Models\RefTingkatResistensi;
 use App\Models\RefUkuranKompleksitas;
 use App\Models\User;
+use App\Services\MkbKritikalitasCalculator;
 use App\Services\MprKesimpulanOrganisasi;
 use Illuminate\Database\Seeder;
 
@@ -298,5 +310,421 @@ class DemoDataSeeder extends Seeder
 
             $this->command->info('Demo data MprKonteks & MprPerubahan created.');
         }
+
+        // 6. Create Konteks & Seluruh Formulir MKB (Manajemen Keberlangsungan Bisnis — BCP/DRP)
+        $mrLayananDigital = MrLayananDigital::updateOrCreate(
+            ['mr_risiko_id' => $risiko->id],
+            [
+                'perlu_mkb'               => true,
+                'pic'                     => 'Kabid E-Government & Infrastruktur TIK',
+                'target_waktu_penyusunan' => 'Semester I 2025',
+            ]
+        );
+
+        // Formulir 1: Penetapan Ruang Lingkup & Konteks MKB
+        $mkbKonteks = MkbKonteks::create([
+            'layanan_id'                  => $layanan->id,
+            'mr_layanan_digital_id'       => $mrLayananDigital->id,
+            'tahun_penilaian'             => 2025,
+            'nama_instansi'               => $operator->nama_dinas ?? 'Dinas Komunikasi dan Informatika',
+            'id_layanan_prioritas'        => 'LDP-DISKOMINFO-001',
+            'nama_layanan_prioritas'      => $layanan->nama_layanan,
+            'deskripsi_layanan'           => 'Layanan terpadu penyediaan, validasi, dan publikasi data sektoral daerah serta layanan perizinan digital lintas perangkat daerah.',
+            'ruang_lingkup_layanan'       => 'Mencakup portal web utama, API Gateway integrasi OPD, layanan Tanda Tangan Elektronik (TTE), database utama, dan infrastruktur DRC.',
+            'jenis_layanan'               => 'Publik',
+            'kategori_layanan'            => 'Sangat Kritis',
+            'pengguna_utama'              => 'Masyarakat Umum',
+            'jumlah_pengguna'             => '15.000 pengguna aktif/bulan dan 38 OPD produsen data',
+            'target_ola'                  => 'Uptime layanan >= 99,5%, waktu respon insiden <= 15 menit, RTO <= 4 jam, RPO <= 1 jam.',
+            'keterkaitan_ekosistem_pemdi' => 'Ya',
+            'ekosistem_pemdi'             => 'Ekosistem Satu Data Indonesia & Pelayanan Publik Digital Daerah',
+            'deskripsi_ekosistem_pemdi'   => 'Terhubung dengan SPLP Nasional, BSrE BSSN untuk TTE, serta sistem informasi sektoral seluruh OPD.',
+            'created_by'                  => $operator->id,
+        ]);
+
+        // Formulir 2, 3, 4, 5: Struktur Tim & Pelaksana MKB
+        $timRows = [
+            // Formulir 2: Struktur Tim MKB
+            [
+                'jenis_tim'              => MkbTim::JENIS_TIM_MKB,
+                'urutan'                 => 1,
+                'nama'                   => 'Sekretaris Daerah',
+                'jabatan_tanggung_jawab' => 'Penanggung Jawab Utama MKB Pemerintah Daerah',
+                'wewenang'               => 'Sekretaris Daerah',
+                'uraian_tugas'           => 'Menetapkan kebijakan keberlangsungan layanan dan memberikan otorisasi deklarasi kondisi bencana/krisis.',
+            ],
+            [
+                'jenis_tim'              => MkbTim::JENIS_TIM_MKB,
+                'urutan'                 => 2,
+                'nama'                   => 'Kepala Dinas Komunikasi dan Informatika',
+                'jabatan_tanggung_jawab' => 'Koordinator MKB & Pengelola Layanan Digital',
+                'wewenang'               => 'Fungsi Teknologi, Informasi dan Komunikasi',
+                'uraian_tugas'           => 'Mengoordinasikan pelaksanaan BCP/DRP, kesiapan infrastruktur Pusat Data/DRC, serta komunikasi krisis TIK.',
+            ],
+            // Formulir 3: Pelaksana Tanggap Insiden
+            [
+                'jenis_tim'              => MkbTim::JENIS_TANGGAP_INSIDEN,
+                'urutan'                 => 1,
+                'nama'                   => 'Ketua Tim CSIRT / Keamanan Informasi',
+                'jabatan_tanggung_jawab' => 'Koordinator Tanggap Insiden Siber & Gangguan Layanan',
+                'wewenang'               => 'Melakukan triase insiden, isolasi sistem terdampak, dan eskalasi pengaktifan BCP/DRP',
+                'uraian_tugas'           => 'Menerima laporan gangguan, menganalisis tingkat keparahan insiden dalam 15 menit pertama, dan mengaktifkan tim pemulihan.',
+            ],
+            // Formulir 4: Pelaksana Pemulihan Layanan Digital
+            [
+                'jenis_tim'              => MkbTim::JENIS_PEMULIHAN_LAYANAN,
+                'urutan'                 => 1,
+                'nama'                   => 'Koordinator Infrastruktur & Database',
+                'jabatan_tanggung_jawab' => 'Ketua Tim Pemulihan Teknis (DRP)',
+                'wewenang'               => 'Mengeksekusi failover ke DRC, restorasi backup database, dan konfigurasi ulang jaringan/DNS',
+                'uraian_tugas'           => 'Memastikan sistem aplikasi dan database pulih sesuai target RTO dan RPO serta memvalidasi integritas data.',
+            ],
+            // Formulir 5: Pelaksana Operasional
+            [
+                'jenis_tim'              => MkbTim::JENIS_OPERASIONAL,
+                'urutan'                 => 1,
+                'nama'                   => 'Koordinator Layanan Operasional & Helpdesk',
+                'jabatan_tanggung_jawab' => 'Ketua Tim Operasional Layanan Sementara (BCP)',
+                'wewenang'               => 'Mengaktifkan prosedur kerja alternatif (workaround) dan layanan penerimaan permohonan sementara',
+                'uraian_tugas'           => 'Menjalankan operasional layanan minimum (MBCO) selama sistem utama dalam proses pemulihan dan melakukan rekapitulasi transaksi darurat.',
+            ],
+        ];
+        foreach ($timRows as $row) {
+            $mkbKonteks->tim()->create($row);
+        }
+
+        // Formulir 6: Rencana Komunikasi
+        $mkbKonteks->rencanaKomunikasi()->createMany([
+            [
+                'urutan'                => 1,
+                'informasi_disampaikan' => 'Laporan awal terdeteksinya gangguan kritis dan status investigasi awal',
+                'kategori_komunikasi'   => 'Internal',
+                'pengirim'              => 'Ketua Tim Tanggap Insiden',
+                'penerima'              => 'Kepala Dinas Kominfo & Pemilik Layanan',
+                'media_komunikasi'      => 'WhatsApp Group Krisis & Telepon Langsung',
+                'waktu_frekuensi'       => 'Maksimal 15 menit setelah insiden terdeteksi',
+                'aktivitas'             => 'Eskalasi insiden dan permohonan otorisasi aktivasi BCP/DRP',
+                'tujuan'                => 'Memperoleh keputusan cepat pengaktifan prosedur keberlangsungan layanan',
+            ],
+            [
+                'urutan'                => 2,
+                'informasi_disampaikan' => 'Pengumuman pemeliharaan darurat, saluran layanan alternatif (BCP), dan estimasi waktu pulih',
+                'kategori_komunikasi'   => 'Publik',
+                'pengirim'              => 'Pejabat Pengelola Informasi dan Dokumentasi (PPID)',
+                'penerima'              => 'Masyarakat Pengguna Layanan & OPD Terkait',
+                'media_komunikasi'      => 'Website Resmi, Media Sosial Pemda, dan Helpdesk',
+                'waktu_frekuensi'       => 'Maksimal 30 menit setelah deklarasi BCP/DRP, diperbarui tiap 2 jam',
+                'aktivitas'             => 'Publikasi pemberitahuan gangguan dan panduan layanan sementara',
+                'tujuan'                => 'Menjaga kepercayaan publik dan mengarahkan pengguna ke kanal alternatif',
+            ],
+        ]);
+
+        // Formulir 7: Daftar Kontak Internal dan Eksternal
+        $mkbKonteks->kontak()->createMany([
+            [
+                'jenis_kontak' => MkbKontak::JENIS_INTERNAL,
+                'urutan'       => 1,
+                'nama'         => 'Budi Santoso, S.Kom., M.T.',
+                'jabatan'      => 'Kabid Aplikasi Informatika & Ketua Tim Pemulihan',
+                'organisasi'   => 'Dinas Komunikasi dan Informatika',
+                'alamat'       => 'Jl. Pemuda No. 1, Gedung Pusat Pemerintahan Lt. 3',
+                'telepon'      => '0812-3456-7890',
+                'email'        => 'kabid.aptika@diskominfo.test',
+            ],
+            [
+                'jenis_kontak' => MkbKontak::JENIS_EKSTERNAL,
+                'urutan'       => 2,
+                'nama'         => 'NOC Layanan Enterprise ISP & Cloud DRC',
+                'jabatan'      => 'Tim Dukungan Teknis 24/7',
+                'organisasi'   => 'PT Telekomunikasi Cloud Nusantara',
+                'alamat'       => 'Data Center Tier-III, Kawasan Industri Teknologi',
+                'telepon'      => '1500-999 / 0811-9988-7766',
+                'email'        => 'noc-enterprise@cloudprovider.test',
+            ],
+        ]);
+
+        // Formulir 8.1, 8.2, 8.3, 8.5: Sumber Daya MKB
+        $mkbKonteks->sumberDaya()->createMany([
+            [
+                'kategori'          => MkbSumberDaya::KATEGORI_SDM,
+                'urutan'            => 1,
+                'nama_sumber_daya'  => 'Database Administrator (DBA) & System Engineer',
+                'kuantitas'         => '2 orang utama, 2 orang cadangan',
+                'sumber_penyedia'   => 'Internal Dinas Kominfo',
+                'strategi_mitigasi' => 'Penerapan sistem shift piket on-call 24/7 dan dokumentasi runbook pemulihan terstandar.',
+            ],
+            [
+                'kategori'          => MkbSumberDaya::KATEGORI_FASILITAS_OPERASIONAL,
+                'urutan'            => 1,
+                'nama_sumber_daya'  => 'Ruang Command Center Darurat & Genset Backup',
+                'kuantitas'         => '1 Ruang Operasional (10 workstation) + 1 Unit Genset 100 kVA',
+                'sumber_penyedia'   => 'Sekretariat Daerah & Dinas Kominfo',
+                'strategi_mitigasi' => 'Pengujian fungsi genset dan ketersediaan bahan bakar cadangan secara berkala setiap bulan.',
+            ],
+            [
+                'kategori'          => MkbSumberDaya::KATEGORI_TIK,
+                'urutan'            => 1,
+                'nama_sumber_daya'  => 'Cluster Server Produksi & Server Replikasi DRC',
+                'kuantitas'         => '1 Cluster Utama (DC) dan 1 Cluster Standby (DRC)',
+                'sumber_penyedia'   => 'Pusat Data Daerah & Cloud DRC',
+                'strategi_mitigasi' => 'Replikasi database asinkron otomatis dan snapshot harian terenkripsi ke lokasi terpisah.',
+            ],
+            [
+                'kategori'          => MkbSumberDaya::KATEGORI_EKSTERNAL_TI,
+                'urutan'            => 1,
+                'nama_sumber_daya'  => 'Koneksi Internet Dedicated Multi-Homing & Layanan TTE BSrE',
+                'kuantitas'         => '2 Link ISP Berbeda (Active-Active)',
+                'sumber_penyedia'   => 'Provider ISP Utama, ISP Backup & BSrE BSSN',
+                'strategi_mitigasi' => 'Kontrak SLA 99,9% dengan jalur fiber optik berbeda dan mekanisme BGP auto-failover.',
+            ],
+        ]);
+
+        // Formulir 8.4: Keperluan Akses ke Sistem TIK
+        $mkbKonteks->aksesTik()->createMany([
+            [
+                'urutan'     => 1,
+                'sistem_tik' => 'Database Cluster PostgreSQL/MySQL & Backup Storage',
+                'tipe_akses' => 'Database Administrator (Superuser / Replication Control)',
+                'komentar'   => 'Diperlukan untuk mempromosikan replica database di DRC menjadi primary saat failover.',
+            ],
+            [
+                'urutan'     => 2,
+                'sistem_tik' => 'DNS Management, Load Balancer & WAF',
+                'tipe_akses' => 'Network & Security Administrator',
+                'komentar'   => 'Diperlukan untuk mengalihkan trafik domain utama ke IP publik DRC dan memitigasi serangan DDoS.',
+            ],
+        ]);
+
+        // Formulir 9: Kriteria Kritikalitas Layanan (BIA 1.0) — sesuai Simulasi DRP (101.20 / 144 = 70.28% -> DRP)
+        $kritikalitas = MkbKritikalitas::create([
+            'mkb_konteks_id'    => $mkbKonteks->id,
+            'nama_layanan_tik'  => $layanan->nama_layanan,
+            'instansi'          => $mkbKonteks->nama_instansi,
+            'layanan_pendukung' => 'API Gateway SPLP, Database Sektoral, Layanan TTE BSrE',
+        ]);
+
+        // Jawaban 30 kriteria sesuai sheet Simulasi DRP (sheet6.xml)
+        $pilihanSimulasiDrp = [
+            1  => ['pilihan' => 't ≤ 3',  'skor' => 100],
+            2  => ['pilihan' => 't ≤ 3',  'skor' => 100],
+            3  => ['pilihan' => '16<t≤24', 'skor' => 40],
+            4  => ['pilihan' => 't ≤ 3',  'skor' => 100],
+            5  => ['pilihan' => 't ≤ 3',  'skor' => 100],
+            6  => ['pilihan' => '16<t≤24', 'skor' => 40],
+            7  => ['pilihan' => '16<t≤24', 'skor' => 40],
+            8  => ['pilihan' => '16<t≤24', 'skor' => 40],
+            9  => ['pilihan' => '16<t≤24', 'skor' => 40],
+            10 => ['pilihan' => '16<t≤24', 'skor' => 40],
+            11 => ['pilihan' => '16<t≤24', 'skor' => 40],
+            12 => ['pilihan' => 't ≤ 3',  'skor' => 100],
+            13 => ['pilihan' => 'Tinggi / Sering', 'skor' => 100],
+            14 => ['pilihan' => 'Tinggi / Sering', 'skor' => 100],
+            15 => ['pilihan' => 'Tinggi / Sering', 'skor' => 100],
+            16 => ['pilihan' => 'Tinggi / Sering', 'skor' => 100],
+            17 => ['pilihan' => 'Sedang / Kadang', 'skor' => 60],
+            18 => ['pilihan' => 'Tinggi / Sering', 'skor' => 100],
+            19 => ['pilihan' => 'Sedang / Kadang', 'skor' => 60],
+            20 => ['pilihan' => 'Sedang / Kadang', 'skor' => 60],
+            21 => ['pilihan' => 'Sedang / Sebagian Tergantikan / Sebagian Tersedia', 'skor' => 60],
+            22 => ['pilihan' => 'Sedang / Sebagian Tergantikan / Sebagian Tersedia', 'skor' => 60],
+            23 => ['pilihan' => 'Sedang / Sebagian Tergantikan / Sebagian Tersedia', 'skor' => 60],
+            24 => ['pilihan' => 'Sedang / Sebagian Tergantikan / Sebagian Tersedia', 'skor' => 60],
+            25 => ['pilihan' => 'Sedang / Sebagian Tergantikan / Sebagian Tersedia', 'skor' => 60],
+            26 => ['pilihan' => 'Sedang / Sebagian Tergantikan / Sebagian Tersedia', 'skor' => 60],
+            27 => ['pilihan' => 'Sedang', 'skor' => 60],
+            28 => ['pilihan' => 'Sedang', 'skor' => 60],
+            29 => ['pilihan' => 'Sedang', 'skor' => 60],
+            30 => ['pilihan' => 'Rendah', 'skor' => 20],
+        ];
+
+        $calculator = app(MkbKritikalitasCalculator::class);
+        foreach (RefKriteriaBia::orderBy('urutan_global')->get() as $ref) {
+            $opsi = $pilihanSimulasiDrp[$ref->urutan_global] ?? ['pilihan' => 'Sedang', 'skor' => 60];
+            MkbKritikalitasDetail::create([
+                'mkb_kritikalitas_id' => $kritikalitas->id,
+                'ref_kriteria_bia_id' => $ref->id,
+                'pilihan'             => $opsi['pilihan'],
+                'skor_pilihan'        => $opsi['skor'],
+                'bobot'               => $ref->bobot,
+                'nilai_tertimbang'    => $calculator->hitungNilaiTertimbang($ref->bobot, $opsi['skor']),
+            ]);
+        }
+        $calculator->sinkronkanHeader($kritikalitas);
+
+        // Formulir 10 (BIA 1.1), Formulir 11 (BCS), Formulir 12 (Uji Coba) & Formulir 13 (Evaluasi)
+        $skenarioData = [
+            [
+                'urutan'                  => 1,
+                'potensi_insiden'         => 'Gangguan layanan pengajuan/verifikasi online akibat lonjakan trafik atau error modul aplikasi utama',
+                'modul_terkait'           => 'Modul Portal Pengajuan & Verifikasi Layanan',
+                'mtpd'                    => '24 Jam',
+                'rto'                     => '4 Jam',
+                'rpo'                     => '2 Jam',
+                'mbco'                    => 'Minimal 70% permohonan prioritas tetap dapat diterima dan diverifikasi',
+                'kategori_dampak'         => 'Tinggi',
+                'prioritas_pemulihan'     => 2,
+                'kategori_keberlangsungan' => 'BCP',
+                'skenario_1'              => 'Mengaktifkan penerimaan permohonan melalui formulir terstandar/helpdesk terkelola dan pencatatan antrean terkontrol.',
+                'skenario_2'              => 'Menjalankan instance aplikasi cadangan dan membatasi fitur non-esensial (throttling).',
+                'skenario_3'              => 'Sinkronisasi dan input ulang transaksi sementara ke sistem utama setelah modul pulih.',
+                'jenis_kejadian'          => 'Gangguan Operasional Modul Pengajuan & Verifikasi',
+                'metode_pemulihan'        => 'Pengalihan Prosedur Layanan Alternatif Terkontrol (Workaround BCP)',
+                'langkah_pemulihan'       => "Skenario 1:\n1. Pengumuman pengalihan kanal pengajuan sementara.\n2. Penerimaan berkas via kanal resmi terstandar.\nSkenario 2:\n1. Verifikasi manual berbasis checklist oleh petugas operasional.\nSkenario 3:\n1. Rekonsiliasi dan unggah data transaksi darurat ke sistem utama.",
+                'kode_uji'                => 'UCB-BCP-01',
+                'judul_uji'               => 'Simulasi Pengalihan Operasional Penerimaan & Verifikasi Layanan (BCP)',
+                'jenis_uji'               => 'Simulasi Operasional BCP',
+                'tanggal_uji'             => '2025-05-12',
+                'hasil_ringkasan'         => 'Prosedur penerimaan alternatif berjalan dalam 25 menit, namun rekapitulasi berkas ke sistem utama membutuhkan template baku.',
+                'pembelajaran'            => 'Diperlukan format spreadsheet standar yang siap diimpor langsung (bulk import) saat sistem utama kembali normal.',
+                'kendala'                 => 'Sebagian petugas loket belum terbiasa dengan penomoran registrasi darurat.',
+                'rekomendasi'             => 'Menyediakan fitur bulk-import CSV pada aplikasi dan panduan cepat (quick guide) 1 halaman bagi petugas.',
+                'status_evaluasi'         => 'Selesai',
+            ],
+            [
+                'urutan'                  => 2,
+                'potensi_insiden'         => 'Gangguan layanan Tanda Tangan Elektronik (TTE) eksternal sehingga dokumen output tidak dapat ditandatangani secara elektronik',
+                'modul_terkait'           => 'Modul Penandatanganan & Penerbitan Dokumen Output',
+                'mtpd'                    => '24 Jam',
+                'rto'                     => '6 Jam',
+                'rpo'                     => '1 Jam',
+                'mbco'                    => 'Dokumen mendesak tetap dapat diterbitkan melalui mekanisme antrean TTE / otorisasi kontinjensi resmi',
+                'kategori_dampak'         => 'Tinggi',
+                'prioritas_pemulihan'     => 3,
+                'kategori_keberlangsungan' => 'BCP',
+                'skenario_1'              => 'Mengaktifkan antrean penandatanganan otomatis (signing queue) dan notifikasi status kepada pemohon.',
+                'skenario_2'              => 'Menggunakan mekanisme pengesahan kontinjensi resmi sesuai SOP bagi dokumen berbatas waktu hukum.',
+                'skenario_3'              => 'Memproses batch signing otomatis segera setelah koneksi API TTE kembali normal.',
+                'jenis_kejadian'          => 'Kegagalan Integrasi Layanan TTE Pihak Ketiga',
+                'metode_pemulihan'        => 'Mekanisme Antrean TTE (Deferred Signing Queue) & Prosedur Pengesahan Kontinjensi',
+                'langkah_pemulihan'       => "Skenario 1:\n1. Pengalihan status dokumen ke antrean tunggu TTE.\nSkenario 2:\n1. Penerbitan surat keterangan sementara ber-QR validasi untuk layanan kritis.\nSkenario 3:\n1. Eksekusi batch TTE otomatis saat endpoint BSrE pulih.",
+                'kode_uji'                => 'UCB-BCP-02',
+                'judul_uji'               => 'Simulasi Kontinjensi Gangguan Layanan TTE & Batch Re-Signing (BCP)',
+                'jenis_uji'               => 'Tabletop & Simulasi Operasional BCP',
+                'tanggal_uji'             => '2025-05-19',
+                'hasil_ringkasan'         => 'Antrean dokumen berfungsi baik dan proses batch signing berhasil memproses seluruh dokumen tertunda tanpa gagal.',
+                'pembelajaran'            => 'Pemberitahuan otomatis kepada pengguna sangat membantu mengurangi tiket keluhan di helpdesk.',
+                'kendala'                 => 'Timeout default koneksi API TTE terlalu lama (60 detik) sehingga memperlambat respon halaman.',
+                'rekomendasi'             => 'Menurunkan timeout API TTE menjadi 10 detik disertai circuit-breaker otomatis ke mode antrean.',
+                'status_evaluasi'         => 'Selesai',
+            ],
+            [
+                'urutan'                  => 3,
+                'potensi_insiden'         => 'Kegagalan total server aplikasi utama di Pusat Data akibat kerusakan perangkat keras atau gangguan kelistrikan',
+                'modul_terkait'           => 'Seluruh Modul Aplikasi & API Gateway',
+                'mtpd'                    => '12 Jam',
+                'rto'                     => '2 Jam',
+                'rpo'                     => '1 Jam',
+                'mbco'                    => '100% layanan inti dapat diakses kembali melalui infrastruktur cadangan (DRC)',
+                'kategori_dampak'         => 'Sangat Tinggi',
+                'prioritas_pemulihan'     => 1,
+                'kategori_keberlangsungan' => 'DRP',
+                'skenario_1'              => 'Menayangkan halaman status pemeliharaan darurat dan mengaktifkan tim pemulihan DRP.',
+                'skenario_2'              => 'Melakukan failover trafik DNS/Load Balancer ke cluster aplikasi pada Disaster Recovery Center (DRC).',
+                'skenario_3'              => 'Melakukan failback terencana ke Pusat Data utama di luar jam sibuk setelah perangkat utama selesai diperbaiki.',
+                'jenis_kejadian'          => 'Kegagalan Infrastruktur Server Aplikasi Utama (Data Center Outage)',
+                'metode_pemulihan'        => 'Failover Infrastruktur Aplikasi ke Disaster Recovery Center (DRC)',
+                'langkah_pemulihan'       => "Skenario 1:\n1. Verifikasi kegagalan server utama oleh NOC.\nSkenario 2:\n1. Aktivasi container/VM aplikasi di DRC.\n2. Pengalihan routing DNS/Load Balancer ke DRC.\n3. Smoke test seluruh endpoint utama.\nSkenario 3:\n1. Sinkronisasi data dan failback ke DC utama.",
+                'kode_uji'                => 'UCB-DRP-01',
+                'judul_uji'               => 'Uji Coba Failover Server Aplikasi Utama ke Environment DRC (DRP)',
+                'jenis_uji'               => 'Simulasi Teknis Failover DRP',
+                'tanggal_uji'             => '2025-06-02',
+                'hasil_ringkasan'         => 'Failover aplikasi ke DRC berhasil diselesaikan dalam waktu 85 menit (di bawah target RTO 2 jam).',
+                'pembelajaran'            => 'Otomatisasi deployment melalui script Ansible/Docker mempercepat pengaktifan worker di sisi DRC.',
+                'kendala'                 => 'Terdapat 1 environment variable sertifikat SSL yang belum tersinkron otomatis di node DRC.',
+                'rekomendasi'             => 'Menyimpan konfigurasi rahasia pada manajemen secret terpusat yang tersinkronisasi antara DC dan DRC.',
+                'status_evaluasi'         => 'Dalam Proses',
+            ],
+        ];
+
+        foreach ($skenarioData as $item) {
+            $dampak = MkbAnalisisDampak::create([
+                'mkb_konteks_id'          => $mkbKonteks->id,
+                'urutan'                  => $item['urutan'],
+                'potensi_insiden'         => $item['potensi_insiden'],
+                'modul_terkait'           => $item['modul_terkait'],
+                'mtpd'                    => $item['mtpd'],
+                'rto'                     => $item['rto'],
+                'rpo'                     => $item['rpo'],
+                'mbco'                    => $item['mbco'],
+                'kategori_dampak'         => $item['kategori_dampak'],
+                'prioritas_pemulihan'     => $item['prioritas_pemulihan'],
+                'dep_manusia'             => 'Tim Teknis Diskominfo, Administrator Sistem, dan Petugas Operasional Layanan',
+                'dep_informasi_data'      => 'Database utama, repositori dokumen digital, dan log transaksi',
+                'dep_bangunan_lingkungan' => 'Ruang Server Pusat Data Daerah & Ruang Operasional Pelayanan',
+                'dep_fasilitas_peralatan' => 'Perangkat server, jaringan, UPS, genset, dan perangkat kerja operator',
+                'dep_sistem_tik'          => 'Cluster Aplikasi, Database Server, API Gateway, dan Jaringan Internet',
+                'dep_transportasi'        => 'Mobilitas personel teknis menuju lokasi Data Center / DRC',
+                'dep_pembiayaan_anggaran' => 'Anggaran operasional dan pemeliharaan infrastruktur TIK',
+                'dep_mitra_pemasok'       => 'Penyedia layanan Cloud/DRC, ISP, dan BSrE BSSN',
+                'kategori_keberlangsungan' => $item['kategori_keberlangsungan'],
+                'skenario_1'              => $item['skenario_1'],
+                'skenario_2'              => $item['skenario_2'],
+                'skenario_3'              => $item['skenario_3'],
+            ]);
+
+            $strategi = MkbStrategiPemulihan::create([
+                'mkb_analisis_dampak_id' => $dampak->id,
+                'urutan'                 => $item['urutan'],
+                'jenis_kejadian'         => $item['jenis_kejadian'],
+                // kategori_pemulihan otomatis mengikuti $dampak->kategori_keberlangsungan via model hook
+                'metode_pemulihan'       => $item['metode_pemulihan'],
+                'langkah_pemulihan'      => $item['langkah_pemulihan'],
+            ]);
+
+            $ujiCoba = MkbUjiCoba::create([
+                'mkb_konteks_id'            => $mkbKonteks->id,
+                'mkb_strategi_pemulihan_id' => $strategi->id,
+                'kode_referensi'            => $item['kode_uji'],
+                'judul_skenario'            => $item['judul_uji'],
+                'daftar_insiden'            => $dampak->potensi_insiden,
+                'jenis_kejadian'            => $strategi->jenis_kejadian,
+                'tujuan_uji'                => 'Menguji kesiapan prosedur, personel, dan pencapaian target RTO (' . $dampak->rto . ') serta RPO (' . $dampak->rpo . ').',
+                'jenis_uji'                 => $item['jenis_uji'],
+                'tanggal_uji'               => $item['tanggal_uji'],
+                'target_rto'                => $dampak->rto,
+                'kriteria_keberhasilan'     => 'Pemulihan layanan berhasil dieksekusi sesuai langkah skenario dalam batas waktu RTO ' . $dampak->rto . '.',
+            ]);
+
+            $ujiCoba->langkah()->createMany([
+                [
+                    'urutan'            => 1,
+                    'tujuan_langkah'    => 'Validasi deteksi insiden, komunikasi awal, dan deklarasi pengaktifan skenario pemulihan',
+                    'waktu_target'      => '15 Menit',
+                    'aktivitas'         => 'Triase Insiden & Deklarasi Aktivasi',
+                    'aksi_detail'       => 'Ketua Tim Tanggap Insiden memverifikasi gangguan dan mengirimkan instruksi pengaktifan skenario kepada tim pelaksana.',
+                    'pic'               => 'Ketua Tim Tanggap Insiden',
+                    'output_diharapkan' => 'Status insiden terkonfirmasi dan tim pemulihan mulai mengeksekusi prosedur',
+                    'waktu_aktual'      => '12 Menit',
+                    'kondisi_aktual'    => 'Berjalan sesuai target waktu',
+                ],
+                [
+                    'urutan'            => 2,
+                    'tujuan_langkah'    => 'Eksekusi langkah pemulihan utama dan verifikasi fungsi layanan',
+                    'waktu_target'      => $dampak->rto,
+                    'aktivitas'         => 'Pelaksanaan Pemulihan & Pengujian Fungsi',
+                    'aksi_detail'       => 'Tim pelaksana menjalankan prosedur ' . $strategi->metode_pemulihan . ' serta memeriksa aksesibilitas dan integritas data.',
+                    'pic'               => 'Tim Pemulihan Layanan Digital & Operasional',
+                    'output_diharapkan' => 'Layanan kembali beroperasi memenuhi target MBCO dan RTO',
+                    'waktu_aktual'      => 'Sesuai target RTO (' . $dampak->rto . ')',
+                    'kondisi_aktual'    => 'Berhasil diverifikasi dan layanan dinyatakan pulih',
+                ],
+            ]);
+
+            $ujiCoba->evaluasi()->create([
+                'urutan'                => $item['urutan'],
+                'kode_referensi_uji'    => $ujiCoba->kode_referensi,
+                'hasil_uji_ringkasan'   => $item['hasil_ringkasan'],
+                'pembelajaran'          => $item['pembelajaran'],
+                'kendala_hambatan'      => $item['kendala'],
+                'rekomendasi_perbaikan' => $item['rekomendasi'],
+                'jenis_perbaikan'       => 'Penyempurnaan Teknis & Pemutakhiran SOP MKB',
+                'penanggung_jawab'      => 'Kabid E-Government & Infrastruktur TIK',
+                'target_waktu'          => 'Semester II 2025',
+                'status_tindak_lanjut'  => $item['status_evaluasi'],
+                'catatan'               => 'Hasil evaluasi digunakan sebagai masukan Continual Improvement pada siklus MKB berikutnya.',
+            ]);
+        }
+
+        $this->command->info('Demo data MkbKonteks (Formulir 1 s/d 13) created.');
     }
 }

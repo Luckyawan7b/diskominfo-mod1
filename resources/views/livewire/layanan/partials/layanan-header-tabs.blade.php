@@ -30,7 +30,7 @@
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border {{ $statusLabel['class'] }}">
                     {{ $statusLabel['label'] }}
                 </span>
-                <span class="text-xs text-muted font-medium uppercase tracking-wider">Layanan SPBE</span>
+                <span class="text-xs text-muted font-medium uppercase tracking-wider">Layanan</span>
             </div>
             <h1 class="text-2xl sm:text-3xl font-bold text-text-strong truncate">{{ $layanan->nama_layanan }}</h1>
             <p class="text-muted mt-1 text-sm">

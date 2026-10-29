@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Sistem Manajemen Risiko SPBE Perangkat Daerah">
-    <title>{{ $title ?? 'Manajemen Risiko' }} — SPBE Diskominfo</title>
+    <meta name="description" content="{{ config('app.name') }} — {{ config('app.long_name') }}">
+    <title>{{ $title ?? 'Manajemen Risiko' }} — {{ config('app.name') }}</title>
     <script>
         (function () {
             var saved = localStorage.getItem('theme');
@@ -32,8 +32,8 @@
                 </svg>
             </div>
             <div>
-                <span class="text-sidebar-text font-semibold text-sm">Manajemen Risiko</span>
-                <p class="text-sidebar-muted text-xs">SPBE Perangkat Daerah</p>
+                <span class="text-sidebar-text font-semibold text-sm">{{ config('app.name') }}</span>
+                <p class="text-sidebar-muted text-xs">Layanan Pemerintah Daerah</p>
             </div>
         </div>
 
