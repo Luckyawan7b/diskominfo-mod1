@@ -9,6 +9,13 @@
                 Ringkasan Konteks &mdash; {{ $konteks->layanan?->creator?->nama_dinas ?? 'Perangkat Daerah' }} &mdash; {{ $konteks->layanan?->nama_layanan ?? '-' }}
             </p>
         </div>
+        <div class="flex flex-wrap gap-3">
+            <a href="{{ route('export.mpn', $konteks) }}"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border bg-surface-soft hover:bg-border text-sm font-medium text-text transition-colors">
+                <svg class="w-4 h-4 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Export Excel (.xlsx)
+            </a>
+        </div>
     </div>
 
     {{-- Info Card Identitas (read-only, bersumber dari relasi layanan) --}}

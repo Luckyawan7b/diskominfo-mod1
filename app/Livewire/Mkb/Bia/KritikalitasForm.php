@@ -18,7 +18,9 @@ class KritikalitasForm extends Component
     public MkbKonteks $konteks;
 
     public string $nama_layanan_tik = '';
+
     public string $instansi = '';
+
     public string $layanan_pendukung = '';
 
     /**
@@ -120,6 +122,90 @@ class KritikalitasForm extends Component
         $this->answers[$kriteriaId]['nilai_tertimbang'] = $calculator->hitungNilaiTertimbang($bobot, $skor);
 
         $this->recalculate();
+        $this->persistDraft();
+    }
+
+    public function updatedAnswers(): void
+    {
+        $user = auth()->user();
+        if ($user && ! $user->isAdmin() && $this->konteks->isEditableByOperator()) {
+            $this->persistDraft();
+        }
+    }
+
+    public function saveAndNext(): void
+    {
+        $user = auth()->user();
+        if ($user && ! $user->isAdmin() && $this->konteks->isEditableByOperator()) {
+            $this->persistDraft();
+        }
+        $this->redirect(route('mkb.dampak.index', $this->konteks), navigate: false);
+    }
+
+    private function persistDraft(): void
+    {
+        $this->recalculate();
+        if ($this->answeredCount === 0 && ! $this->konteks->kritikalitas()->exists()) {
+            return;
+        }
+
+        $layanan = $this->konteks->layanan;
+        $namaLayanan = trim($this->nama_layanan_tik) ?: ($this->konteks->nama_layanan_prioritas ?: ($layanan?->nama_layanan ?: 'Layanan Digital'));
+        $instansi = trim($this->instansi) ?: ($this->konteks->nama_instansi ?: ($layanan?->creator?->nama_dinas ?: ($layanan?->unit_pelaksana ?: 'Perangkat Daerah')));
+        $calculator = app(MkbKritikalitasCalculator::class);
+
+        DB::transaction(function () use ($calculator, $namaLayanan, $instansi) {
+            $kritikalitas = MkbKritikalitas::updateOrCreate(
+                ['mkb_konteks_id' => $this->konteks->id],
+                [
+                    'nama_layanan_tik' => $namaLayanan,
+                    'instansi' => $instansi,
+                    'layanan_pendukung' => filled($this->layanan_pendukung) ? trim($this->layanan_pendukung) : null,
+                    'skor_dampak_operasional' => $this->rekap['skor_dampak_operasional'],
+                    'skor_ketergantungan_pengguna' => $this->rekap['skor_ketergantungan_pengguna'],
+                    'skor_solusi_alternatif' => $this->rekap['skor_solusi_alternatif'],
+                    'skor_ketergantungan_sistem' => $this->rekap['skor_ketergantungan_sistem'],
+                    'total_nilai' => $this->rekap['total_nilai'],
+                    'persentase_nilai' => $this->rekap['persentase_nilai'],
+                    'kesimpulan' => $this->rekap['kesimpulan'],
+                ]
+            );
+
+            $savedKriteriaIds = [];
+            foreach ($this->answers as $kriteriaId => $ans) {
+                if ($ans['skor_pilihan'] === null || $ans['pilihan'] === '') {
+                    continue;
+                }
+
+                $nilai = $calculator->hitungNilaiTertimbang((int) $ans['bobot'], (int) $ans['skor_pilihan']);
+
+                MkbKritikalitasDetail::updateOrCreate(
+                    [
+                        'mkb_kritikalitas_id' => $kritikalitas->id,
+                        'ref_kriteria_bia_id' => (int) $kriteriaId,
+                    ],
+                    [
+                        'pilihan' => $ans['pilihan'],
+                        'skor_pilihan' => (int) $ans['skor_pilihan'],
+                        'bobot' => (int) $ans['bobot'],
+                        'nilai_tertimbang' => $nilai,
+                        'keterangan' => filled($ans['keterangan'] ?? null) ? trim($ans['keterangan']) : null,
+                    ]
+                );
+
+                $savedKriteriaIds[] = (int) $kriteriaId;
+            }
+
+            if (! empty($savedKriteriaIds)) {
+                MkbKritikalitasDetail::where('mkb_kritikalitas_id', $kritikalitas->id)
+                    ->whereNotIn('ref_kriteria_bia_id', $savedKriteriaIds)
+                    ->delete();
+            } else {
+                MkbKritikalitasDetail::where('mkb_kritikalitas_id', $kritikalitas->id)->delete();
+            }
+
+            $calculator->sinkronkanHeader($kritikalitas);
+        });
     }
 
     public function recalculate(): void
@@ -153,7 +239,7 @@ class KritikalitasForm extends Component
 
         $this->validate([
             'nama_layanan_tik' => ['required', 'string', 'max:191'],
-            'instansi'         => ['required', 'string', 'max:191'],
+            'instansi' => ['required', 'string', 'max:191'],
             'layanan_pendukung' => ['nullable', 'string', 'max:4000'],
         ], [
             'nama_layanan_tik.required' => 'Nama Layanan / Sistem TIK wajib diisi.',
@@ -231,20 +317,20 @@ class KritikalitasForm extends Component
             ->groupBy('kategori');
 
         return view('livewire.mkb.bia.kritikalitas-form', [
-            'isEditable'       => $this->konteks->isEditableByOperator() && ! $user->isAdmin(),
-            'groupedKriteria'  => $groupedKriteria,
-            'kategoriLabels'   => RefKriteriaBia::KATEGORI_LABELS,
-            'answeredCount'    => $this->answeredCount,
-            'totalKriteria'    => count($this->answers),
-            'breadcrumb'       => [
+            'isEditable' => $this->konteks->isEditableByOperator() && ! $user->isAdmin(),
+            'groupedKriteria' => $groupedKriteria,
+            'kategoriLabels' => RefKriteriaBia::KATEGORI_LABELS,
+            'answeredCount' => $this->answeredCount,
+            'totalKriteria' => count($this->answers),
+            'breadcrumb' => [
                 'Manajemen Keberlangsungan' => $user->isAdmin()
                     ? route('admin.review.mkb.konteks', $this->konteks->layanan_id)
                     : route('konteks-mkb.index'),
-                'Konteks ' . $this->konteks->tahun_penilaian => route('konteks-mkb.form', $this->konteks),
+                'Konteks '.$this->konteks->tahun_penilaian => route('konteks-mkb.form', $this->konteks),
                 'Formulir 9: Kritikalitas Layanan (BIA 1.0)' => null,
             ],
         ])->layout('components.layouts.app', [
-            'mkbKonteks'       => $this->konteks,
+            'mkbKonteks' => $this->konteks,
             'availableKonteks' => $availableKonteks,
         ]);
     }

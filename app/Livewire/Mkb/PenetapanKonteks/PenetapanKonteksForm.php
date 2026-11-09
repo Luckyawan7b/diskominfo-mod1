@@ -21,30 +21,43 @@ class PenetapanKonteksForm extends Component
 
     public const TABS = [
         'ruang_lingkup' => 'Langkah 1: Ruang Lingkup (Form 1)',
-        'tim'           => 'Langkah 2: Struktur & Tim (Form 2–5)',
-        'komunikasi'    => 'Langkah 3: Komunikasi & Kontak (Form 6–7)',
-        'sumber_daya'   => 'Langkah 4: Sumber Daya & Akses (Form 8.1–8.5)',
+        'tim' => 'Langkah 2: Struktur & Tim (Form 2–5)',
+        'komunikasi' => 'Langkah 3: Komunikasi & Kontak (Form 6–7)',
+        'sumber_daya' => 'Langkah 4: Sumber Daya & Akses (Form 8.1–8.5)',
     ];
 
     #[Url(as: 'tab')]
     public string $activeTab = 'ruang_lingkup';
 
     public string $activeTimSubTab = MkbTim::JENIS_TIM_MKB;
+
     public string $activeSdSubTab = MkbSumberDaya::KATEGORI_SDM;
 
     // ─── Tab 1: Formulir 1 (Ruang Lingkup) ───────────────────────────────────
     public string $nama_instansi = '';
+
     public string $id_layanan_prioritas = '';
+
     public string $nama_layanan_prioritas = '';
+
     public string $deskripsi_layanan = '';
+
     public string $ruang_lingkup_layanan = '';
+
     public string $jenis_layanan = '';
+
     public string $kategori_layanan = '';
+
     public string $pengguna_utama = '';
+
     public string $jumlah_pengguna = '';
+
     public string $target_ola = '';
+
     public string $keterkaitan_ekosistem_pemdi = 'Tidak';
+
     public string $ekosistem_pemdi = '';
+
     public string $deskripsi_ekosistem_pemdi = '';
 
     // ─── Tab 2: Formulir 2, 3, 4, 5 (Tim MKB) ────────────────────────────────
@@ -57,6 +70,7 @@ class PenetapanKonteksForm extends Component
 
     // ─── Tab 3: Formulir 6 & 7 (Komunikasi & Kontak) ─────────────────────────
     public array $komunikasiBlocks = [];
+
     public array $kontakBlocks = [];
 
     // ─── Tab 4: Formulir 8.1 s/d 8.5 (Sumber Daya & Akses TIK) ───────────────
@@ -66,6 +80,7 @@ class PenetapanKonteksForm extends Component
         MkbSumberDaya::KATEGORI_TIK => [],
         MkbSumberDaya::KATEGORI_EKSTERNAL_TI => [],
     ];
+
     public array $aksesTikBlocks = [];
 
     public function mount(MkbKonteks $konteks): void
@@ -82,6 +97,7 @@ class PenetapanKonteksForm extends Component
     public function setTab(string $tab): void
     {
         if (array_key_exists($tab, self::TABS)) {
+            $this->autoSaveQuietly();
             $this->activeTab = $tab;
         }
     }
@@ -89,6 +105,7 @@ class PenetapanKonteksForm extends Component
     public function setTimSubTab(string $subTab): void
     {
         if (array_key_exists($subTab, MkbTim::JENIS_TIM_LABELS)) {
+            $this->autoSaveQuietly();
             $this->activeTimSubTab = $subTab;
         }
     }
@@ -97,7 +114,157 @@ class PenetapanKonteksForm extends Component
     {
         $valid = array_merge(array_keys(MkbSumberDaya::KATEGORI_LABELS), ['akses_tik']);
         if (in_array($subTab, $valid, true)) {
+            $this->autoSaveQuietly();
             $this->activeSdSubTab = $subTab;
+        }
+    }
+
+    public function saveAndGoToKritikalitas(): void
+    {
+        $this->autoSaveQuietly();
+        $this->redirect(route('mkb.kritikalitas.form', $this->konteks), navigate: false);
+    }
+
+    private function autoSaveQuietly(): void
+    {
+        $user = auth()->user();
+        if (! $user || $user->isAdmin() || ! $this->konteks->isEditableByOperator()) {
+            return;
+        }
+
+        if (filled($this->nama_instansi) && filled($this->nama_layanan_prioritas)) {
+            $this->konteks->update([
+                'nama_instansi' => trim($this->nama_instansi),
+                'id_layanan_prioritas' => filled($this->id_layanan_prioritas) ? trim($this->id_layanan_prioritas) : null,
+                'nama_layanan_prioritas' => trim($this->nama_layanan_prioritas),
+                'deskripsi_layanan' => filled($this->deskripsi_layanan) ? trim($this->deskripsi_layanan) : null,
+                'ruang_lingkup_layanan' => filled($this->ruang_lingkup_layanan) ? trim($this->ruang_lingkup_layanan) : null,
+                'jenis_layanan' => in_array($this->jenis_layanan, MkbKonteks::JENIS_LAYANAN_OPTIONS, true) ? $this->jenis_layanan : null,
+                'kategori_layanan' => in_array($this->kategori_layanan, MkbKonteks::KATEGORI_LAYANAN_OPTIONS, true) ? $this->kategori_layanan : null,
+                'pengguna_utama' => in_array($this->pengguna_utama, MkbKonteks::PENGGUNA_UTAMA_OPTIONS, true) ? $this->pengguna_utama : null,
+                'jumlah_pengguna' => filled($this->jumlah_pengguna) ? trim($this->jumlah_pengguna) : null,
+                'target_ola' => filled($this->target_ola) ? trim($this->target_ola) : null,
+                'keterkaitan_ekosistem_pemdi' => in_array($this->keterkaitan_ekosistem_pemdi, ['Ya', 'Tidak'], true) ? $this->keterkaitan_ekosistem_pemdi : 'Tidak',
+                'ekosistem_pemdi' => $this->keterkaitan_ekosistem_pemdi === 'Ya' && filled($this->ekosistem_pemdi) ? trim($this->ekosistem_pemdi) : null,
+                'deskripsi_ekosistem_pemdi' => $this->keterkaitan_ekosistem_pemdi === 'Ya' && filled($this->deskripsi_ekosistem_pemdi) ? trim($this->deskripsi_ekosistem_pemdi) : null,
+            ]);
+        }
+
+        // Persist valid Tim rows across all sub-tabs
+        foreach ($this->timBlocks as $jenis => $rows) {
+            foreach ($rows as $idx => $row) {
+                if (empty(trim($row['nama'] ?? '')) || empty(trim($row['jabatan_tanggung_jawab'] ?? '')) || empty(trim($row['wewenang'] ?? ''))) {
+                    continue;
+                }
+                $payload = [
+                    'mkb_konteks_id' => $this->konteks->id,
+                    'jenis_tim' => $jenis,
+                    'urutan' => $idx + 1,
+                    'nama' => trim($row['nama']),
+                    'jabatan_tanggung_jawab' => trim($row['jabatan_tanggung_jawab']),
+                    'wewenang' => trim($row['wewenang']),
+                    'uraian_tugas' => filled($row['uraian_tugas'] ?? null) ? trim($row['uraian_tugas']) : null,
+                ];
+                if (! empty($row['id'])) {
+                    MkbTim::where('mkb_konteks_id', $this->konteks->id)->where('id', $row['id'])->update($payload);
+                } else {
+                    $model = MkbTim::create($payload);
+                    $this->timBlocks[$jenis][$idx]['id'] = $model->id;
+                }
+            }
+        }
+
+        // Persist valid Rencana Komunikasi rows
+        foreach ($this->komunikasiBlocks as $idx => $row) {
+            if (empty(trim($row['informasi_disampaikan'] ?? '')) || empty(trim($row['pengirim'] ?? '')) || empty(trim($row['penerima'] ?? ''))) {
+                continue;
+            }
+            $payload = [
+                'mkb_konteks_id' => $this->konteks->id,
+                'urutan' => $idx + 1,
+                'informasi_disampaikan' => trim($row['informasi_disampaikan']),
+                'kategori_komunikasi' => trim($row['kategori_komunikasi'] ?: 'Internal'),
+                'pengirim' => trim($row['pengirim']),
+                'penerima' => trim($row['penerima']),
+                'media_komunikasi' => trim($row['media_komunikasi'] ?: '-'),
+                'waktu_frekuensi' => trim($row['waktu_frekuensi'] ?: '-'),
+                'aktivitas' => trim($row['aktivitas'] ?: '-'),
+                'tujuan' => trim($row['tujuan'] ?: '-'),
+            ];
+            if (! empty($row['id'])) {
+                MkbRencanaKomunikasi::where('mkb_konteks_id', $this->konteks->id)->where('id', $row['id'])->update($payload);
+            } else {
+                $model = MkbRencanaKomunikasi::create($payload);
+                $this->komunikasiBlocks[$idx]['id'] = $model->id;
+            }
+        }
+
+        // Persist valid Kontak rows
+        foreach ($this->kontakBlocks as $idx => $row) {
+            if (empty(trim($row['nama'] ?? '')) || empty(trim($row['jabatan'] ?? '')) || empty(trim($row['organisasi'] ?? ''))) {
+                continue;
+            }
+            $payload = [
+                'mkb_konteks_id' => $this->konteks->id,
+                'jenis_kontak' => in_array($row['jenis_kontak'] ?? '', ['internal', 'eksternal'], true) ? $row['jenis_kontak'] : 'internal',
+                'urutan' => $idx + 1,
+                'nama' => trim($row['nama']),
+                'jabatan' => trim($row['jabatan']),
+                'organisasi' => trim($row['organisasi']),
+                'alamat' => filled($row['alamat'] ?? null) ? trim($row['alamat']) : null,
+                'telepon' => filled($row['telepon'] ?? null) ? trim($row['telepon']) : null,
+                'email' => filled($row['email'] ?? null) ? trim($row['email']) : null,
+            ];
+            if (! empty($row['id'])) {
+                MkbKontak::where('mkb_konteks_id', $this->konteks->id)->where('id', $row['id'])->update($payload);
+            } else {
+                $model = MkbKontak::create($payload);
+                $this->kontakBlocks[$idx]['id'] = $model->id;
+            }
+        }
+
+        // Persist valid Sumber Daya rows across all categories
+        foreach ($this->sumberDayaBlocks as $kategori => $rows) {
+            foreach ($rows as $idx => $row) {
+                if (empty(trim($row['nama_sumber_daya'] ?? '')) || empty(trim($row['kuantitas'] ?? '')) || empty(trim($row['sumber_penyedia'] ?? ''))) {
+                    continue;
+                }
+                $payload = [
+                    'mkb_konteks_id' => $this->konteks->id,
+                    'kategori' => $kategori,
+                    'urutan' => $idx + 1,
+                    'nama_sumber_daya' => trim($row['nama_sumber_daya']),
+                    'kuantitas' => trim($row['kuantitas']),
+                    'sumber_penyedia' => trim($row['sumber_penyedia']),
+                    'strategi_mitigasi' => filled($row['strategi_mitigasi'] ?? null) ? trim($row['strategi_mitigasi']) : null,
+                ];
+                if (! empty($row['id'])) {
+                    MkbSumberDaya::where('mkb_konteks_id', $this->konteks->id)->where('id', $row['id'])->update($payload);
+                } else {
+                    $model = MkbSumberDaya::create($payload);
+                    $this->sumberDayaBlocks[$kategori][$idx]['id'] = $model->id;
+                }
+            }
+        }
+
+        // Persist valid Akses TIK rows
+        foreach ($this->aksesTikBlocks as $idx => $row) {
+            if (empty(trim($row['sistem_tik'] ?? '')) || empty(trim($row['tipe_akses'] ?? ''))) {
+                continue;
+            }
+            $payload = [
+                'mkb_konteks_id' => $this->konteks->id,
+                'urutan' => $idx + 1,
+                'sistem_tik' => trim($row['sistem_tik']),
+                'tipe_akses' => trim($row['tipe_akses']),
+                'komentar' => filled($row['komentar'] ?? null) ? trim($row['komentar']) : null,
+            ];
+            if (! empty($row['id'])) {
+                MkbAksesTik::where('mkb_konteks_id', $this->konteks->id)->where('id', $row['id'])->update($payload);
+            } else {
+                $model = MkbAksesTik::create($payload);
+                $this->aksesTikBlocks[$idx]['id'] = $model->id;
+            }
         }
     }
 
@@ -205,15 +372,28 @@ class PenetapanKonteksForm extends Component
             return;
         }
 
+        $prevKonteks = MkbKonteks::where('layanan_id', $layanan->id)
+            ->where('id', '!=', $this->konteks->id)
+            ->orderByDesc('tahun_penilaian')
+            ->first();
+
         $this->nama_instansi = $this->nama_instansi ?: ($layanan->creator?->nama_dinas ?: ($layanan->unit_pelaksana ?: ''));
         $this->nama_layanan_prioritas = $layanan->nama_layanan ?? $this->nama_layanan_prioritas;
         $this->deskripsi_layanan = $layanan->deskripsi_layanan ?: $this->deskripsi_layanan;
-        $this->keterkaitan_ekosistem_pemdi = $layanan->interoperabilitas ? 'Ya' : 'Tidak';
-        if ($layanan->interoperabilitas && empty($this->deskripsi_ekosistem_pemdi)) {
-            $this->deskripsi_ekosistem_pemdi = $layanan->tujuan_integrasi ?? '';
+        $this->ruang_lingkup_layanan = $this->ruang_lingkup_layanan ?: ($prevKonteks?->ruang_lingkup_layanan ?? '');
+        $this->jumlah_pengguna = $this->jumlah_pengguna ?: ($prevKonteks?->jumlah_pengguna ?? '');
+        $this->target_ola = $this->target_ola ?: ($prevKonteks?->target_ola ?? '');
+        $this->keterkaitan_ekosistem_pemdi = $layanan->interoperabilitas ? 'Ya' : ($prevKonteks?->keterkaitan_ekosistem_pemdi ?: 'Tidak');
+        if ($this->keterkaitan_ekosistem_pemdi === 'Ya') {
+            $this->ekosistem_pemdi = $this->ekosistem_pemdi ?: ($prevKonteks?->ekosistem_pemdi ?? '');
+            if (empty($this->deskripsi_ekosistem_pemdi)) {
+                $this->deskripsi_ekosistem_pemdi = $layanan->tujuan_integrasi ?: ($prevKonteks?->deskripsi_ekosistem_pemdi ?? '');
+            }
         }
 
-        $this->dispatch('notify', message: 'Data berhasil disinkronkan dari profil Layanan utama.', title: 'Sinkronisasi Berhasil');
+        $this->autoSaveQuietly();
+
+        $this->dispatch('notify', message: 'Data berhasil disinkronkan dari profil Layanan utama dan disimpan.', title: 'Sinkronisasi Berhasil');
     }
 
     public function saveRuangLingkup(): void
@@ -221,38 +401,38 @@ class PenetapanKonteksForm extends Component
         $this->ensureEditable();
 
         $this->validate([
-            'nama_instansi'               => ['required', 'string', 'max:191'],
-            'id_layanan_prioritas'        => ['nullable', 'string', 'max:100'],
-            'nama_layanan_prioritas'      => ['required', 'string', 'max:191'],
-            'deskripsi_layanan'           => ['nullable', 'string', 'max:4000'],
-            'ruang_lingkup_layanan'       => ['nullable', 'string', 'max:4000'],
-            'jenis_layanan'               => ['nullable', Rule::in(MkbKonteks::JENIS_LAYANAN_OPTIONS)],
-            'kategori_layanan'            => ['nullable', Rule::in(MkbKonteks::KATEGORI_LAYANAN_OPTIONS)],
-            'pengguna_utama'              => ['nullable', Rule::in(MkbKonteks::PENGGUNA_UTAMA_OPTIONS)],
-            'jumlah_pengguna'             => ['nullable', 'string', 'max:191'],
-            'target_ola'                  => ['nullable', 'string', 'max:4000'],
+            'nama_instansi' => ['required', 'string', 'max:191'],
+            'id_layanan_prioritas' => ['nullable', 'string', 'max:100'],
+            'nama_layanan_prioritas' => ['required', 'string', 'max:191'],
+            'deskripsi_layanan' => ['nullable', 'string', 'max:4000'],
+            'ruang_lingkup_layanan' => ['nullable', 'string', 'max:4000'],
+            'jenis_layanan' => ['nullable', Rule::in(MkbKonteks::JENIS_LAYANAN_OPTIONS)],
+            'kategori_layanan' => ['nullable', Rule::in(MkbKonteks::KATEGORI_LAYANAN_OPTIONS)],
+            'pengguna_utama' => ['nullable', Rule::in(MkbKonteks::PENGGUNA_UTAMA_OPTIONS)],
+            'jumlah_pengguna' => ['nullable', 'string', 'max:191'],
+            'target_ola' => ['nullable', 'string', 'max:4000'],
             'keterkaitan_ekosistem_pemdi' => ['required', Rule::in(['Ya', 'Tidak'])],
-            'ekosistem_pemdi'             => ['nullable', 'string', 'max:191'],
-            'deskripsi_ekosistem_pemdi'   => ['nullable', 'string', 'max:4000'],
+            'ekosistem_pemdi' => ['nullable', 'string', 'max:191'],
+            'deskripsi_ekosistem_pemdi' => ['nullable', 'string', 'max:4000'],
         ], [
             'nama_instansi.required' => 'Nama Perangkat Daerah / Instansi wajib diisi.',
             'nama_layanan_prioritas.required' => 'Nama Layanan Prioritas wajib diisi.',
         ]);
 
         $this->konteks->update([
-            'nama_instansi'               => trim($this->nama_instansi),
-            'id_layanan_prioritas'        => filled($this->id_layanan_prioritas) ? trim($this->id_layanan_prioritas) : null,
-            'nama_layanan_prioritas'      => trim($this->nama_layanan_prioritas),
-            'deskripsi_layanan'           => filled($this->deskripsi_layanan) ? trim($this->deskripsi_layanan) : null,
-            'ruang_lingkup_layanan'       => filled($this->ruang_lingkup_layanan) ? trim($this->ruang_lingkup_layanan) : null,
-            'jenis_layanan'               => filled($this->jenis_layanan) ? $this->jenis_layanan : null,
-            'kategori_layanan'            => filled($this->kategori_layanan) ? $this->kategori_layanan : null,
-            'pengguna_utama'              => filled($this->pengguna_utama) ? $this->pengguna_utama : null,
-            'jumlah_pengguna'             => filled($this->jumlah_pengguna) ? trim($this->jumlah_pengguna) : null,
-            'target_ola'                  => filled($this->target_ola) ? trim($this->target_ola) : null,
+            'nama_instansi' => trim($this->nama_instansi),
+            'id_layanan_prioritas' => filled($this->id_layanan_prioritas) ? trim($this->id_layanan_prioritas) : null,
+            'nama_layanan_prioritas' => trim($this->nama_layanan_prioritas),
+            'deskripsi_layanan' => filled($this->deskripsi_layanan) ? trim($this->deskripsi_layanan) : null,
+            'ruang_lingkup_layanan' => filled($this->ruang_lingkup_layanan) ? trim($this->ruang_lingkup_layanan) : null,
+            'jenis_layanan' => filled($this->jenis_layanan) ? $this->jenis_layanan : null,
+            'kategori_layanan' => filled($this->kategori_layanan) ? $this->kategori_layanan : null,
+            'pengguna_utama' => filled($this->pengguna_utama) ? $this->pengguna_utama : null,
+            'jumlah_pengguna' => filled($this->jumlah_pengguna) ? trim($this->jumlah_pengguna) : null,
+            'target_ola' => filled($this->target_ola) ? trim($this->target_ola) : null,
             'keterkaitan_ekosistem_pemdi' => $this->keterkaitan_ekosistem_pemdi,
-            'ekosistem_pemdi'             => $this->keterkaitan_ekosistem_pemdi === 'Ya' && filled($this->ekosistem_pemdi) ? trim($this->ekosistem_pemdi) : null,
-            'deskripsi_ekosistem_pemdi'   => $this->keterkaitan_ekosistem_pemdi === 'Ya' && filled($this->deskripsi_ekosistem_pemdi) ? trim($this->deskripsi_ekosistem_pemdi) : null,
+            'ekosistem_pemdi' => $this->keterkaitan_ekosistem_pemdi === 'Ya' && filled($this->ekosistem_pemdi) ? trim($this->ekosistem_pemdi) : null,
+            'deskripsi_ekosistem_pemdi' => $this->keterkaitan_ekosistem_pemdi === 'Ya' && filled($this->deskripsi_ekosistem_pemdi) ? trim($this->deskripsi_ekosistem_pemdi) : null,
         ]);
 
         $this->dispatch('notify', message: 'Formulir 1 (Penetapan Ruang Lingkup) berhasil disimpan.', title: 'Berhasil Disimpan');
@@ -341,9 +521,9 @@ class PenetapanKonteksForm extends Component
                     'uraian_tugas' => 'Melakukan pemantauan ketersediaan aplikasi, menerima laporan insiden, mengaktifkan prosedur DRP, dan memulihkan aplikasi/database sesuai RTO & RPO.',
                 ],
                 [
-                    'nama' => 'Bapak/Ibu [Nama Kepala ' . $instansi . '] — Kepala ' . $instansi,
+                    'nama' => 'Bapak/Ibu [Nama Kepala '.$instansi.'] — Kepala '.$instansi,
                     'wewenang' => 'Fungsi Pemilik Layanan',
-                    'jabatan_tanggung_jawab' => 'Pemilik layanan dan penanggung jawab BCP/DRP pada ' . $layananNama,
+                    'jabatan_tanggung_jawab' => 'Pemilik layanan dan penanggung jawab BCP/DRP pada '.$layananNama,
                     'uraian_tugas' => 'Menetapkan kebutuhan keberlangsungan layanan melalui BIA, mengaktifkan mekanisme pelayanan alternatif saat gangguan, dan memvalidasi layanan setelah pulih.',
                 ],
                 [
@@ -355,7 +535,7 @@ class PenetapanKonteksForm extends Component
             ],
             MkbTim::JENIS_TANGGAP_INSIDEN => [
                 [
-                    'nama' => 'Bapak/Ibu [Nama Kepala ' . $instansi . ']',
+                    'nama' => 'Bapak/Ibu [Nama Kepala '.$instansi.']',
                     'jabatan_tanggung_jawab' => 'Ketua Pelaksana Tanggap Insiden',
                     'wewenang' => 'Menetapkan status insiden, memimpin respons darurat, dan mengaktifkan BCP layanan sesuai kewenangan.',
                     'uraian_tugas' => 'Menerima dan memvalidasi laporan insiden, menilai dampak terhadap pelayanan masyarakat, menetapkan prioritas penanganan, dan mengoordinasikan tim.',
@@ -420,7 +600,9 @@ class PenetapanKonteksForm extends Component
             $this->timBlocks[$jenis][] = array_merge(['id' => null], $tpl);
         }
 
-        $this->dispatch('notify', message: 'Contoh struktur tim berhasil dimuat. Silakan sesuaikan nama pejabat/petugas dan klik Simpan.', title: 'Template Dimuat');
+        $this->autoSaveQuietly();
+
+        $this->dispatch('notify', message: 'Contoh struktur tim berhasil dimuat dan disimpan.', title: 'Template Dimuat');
     }
 
     public function saveTim(string $jenis): void
@@ -473,7 +655,7 @@ class PenetapanKonteksForm extends Component
         });
 
         $label = MkbTim::JENIS_TIM_LABELS[$jenis] ?? 'Tim';
-        $this->dispatch('notify', message: $label . ' berhasil disimpan.', title: 'Berhasil Disimpan');
+        $this->dispatch('notify', message: $label.' berhasil disimpan.', title: 'Berhasil Disimpan');
     }
 
     // ─── Aksi Tab 3: Komunikasi & Kontak (Form 6 & 7) ────────────────────────
@@ -573,7 +755,9 @@ class PenetapanKonteksForm extends Component
             $this->komunikasiBlocks[] = array_merge(['id' => null], $tpl);
         }
 
-        $this->dispatch('notify', message: 'Contoh rencana komunikasi darurat berhasil dimuat. Silakan sesuaikan dan klik Simpan.', title: 'Template Dimuat');
+        $this->autoSaveQuietly();
+
+        $this->dispatch('notify', message: 'Contoh rencana komunikasi darurat berhasil dimuat dan disimpan.', title: 'Template Dimuat');
     }
 
     public function saveKomunikasi(): void
@@ -582,13 +766,13 @@ class PenetapanKonteksForm extends Component
 
         $this->validate([
             'komunikasiBlocks.*.informasi_disampaikan' => ['required', 'string', 'max:4000'],
-            'komunikasiBlocks.*.kategori_komunikasi'   => ['required', 'string', 'max:50'],
-            'komunikasiBlocks.*.pengirim'              => ['required', 'string', 'max:191'],
-            'komunikasiBlocks.*.penerima'              => ['required', 'string', 'max:191'],
-            'komunikasiBlocks.*.media_komunikasi'      => ['required', 'string', 'max:191'],
-            'komunikasiBlocks.*.waktu_frekuensi'       => ['required', 'string', 'max:191'],
-            'komunikasiBlocks.*.aktivitas'             => ['required', 'string', 'max:191'],
-            'komunikasiBlocks.*.tujuan'                => ['required', 'string', 'max:4000'],
+            'komunikasiBlocks.*.kategori_komunikasi' => ['required', 'string', 'max:50'],
+            'komunikasiBlocks.*.pengirim' => ['required', 'string', 'max:191'],
+            'komunikasiBlocks.*.penerima' => ['required', 'string', 'max:191'],
+            'komunikasiBlocks.*.media_komunikasi' => ['required', 'string', 'max:191'],
+            'komunikasiBlocks.*.waktu_frekuensi' => ['required', 'string', 'max:191'],
+            'komunikasiBlocks.*.aktivitas' => ['required', 'string', 'max:191'],
+            'komunikasiBlocks.*.tujuan' => ['required', 'string', 'max:4000'],
         ], [
             'komunikasiBlocks.*.informasi_disampaikan.required' => 'Informasi yang disampaikan wajib diisi.',
             'komunikasiBlocks.*.pengirim.required' => 'Pihak pengirim wajib diisi.',
@@ -674,12 +858,12 @@ class PenetapanKonteksForm extends Component
 
         $this->validate([
             'kontakBlocks.*.jenis_kontak' => ['required', Rule::in(['internal', 'eksternal'])],
-            'kontakBlocks.*.nama'         => ['required', 'string', 'max:191'],
-            'kontakBlocks.*.jabatan'      => ['required', 'string', 'max:191'],
-            'kontakBlocks.*.organisasi'   => ['required', 'string', 'max:191'],
-            'kontakBlocks.*.alamat'       => ['nullable', 'string', 'max:4000'],
-            'kontakBlocks.*.telepon'      => ['nullable', 'string', 'max:50'],
-            'kontakBlocks.*.email'        => ['nullable', 'string', 'max:191'],
+            'kontakBlocks.*.nama' => ['required', 'string', 'max:191'],
+            'kontakBlocks.*.jabatan' => ['required', 'string', 'max:191'],
+            'kontakBlocks.*.organisasi' => ['required', 'string', 'max:191'],
+            'kontakBlocks.*.alamat' => ['nullable', 'string', 'max:4000'],
+            'kontakBlocks.*.telepon' => ['nullable', 'string', 'max:50'],
+            'kontakBlocks.*.email' => ['nullable', 'string', 'max:191'],
         ], [
             'kontakBlocks.*.nama.required' => 'Nama kontak wajib diisi.',
             'kontakBlocks.*.jabatan.required' => 'Jabatan/peran wajib diisi.',
@@ -774,13 +958,13 @@ class PenetapanKonteksForm extends Component
                 [
                     'nama_sumber_daya' => 'Petugas Penerimaan & Verifikasi Layanan',
                     'kuantitas' => '2 orang',
-                    'sumber_penyedia' => 'Petugas Pelayanan ' . $instansi,
+                    'sumber_penyedia' => 'Petugas Pelayanan '.$instansi,
                     'strategi_mitigasi' => 'Melakukan pelatihan silang (cross-training) dan menyiapkan petugas cadangan dari bidang lain.',
                 ],
                 [
                     'nama_sumber_daya' => 'Pengelola Aplikasi & Administrator TIK',
                     'kuantitas' => '2 orang',
-                    'sumber_penyedia' => $instansi . ' & Dinas Kominfo',
+                    'sumber_penyedia' => $instansi.' & Dinas Kominfo',
                     'strategi_mitigasi' => 'Menyiapkan dokumentasi prosedur teknis (runbook) dan kontak on-call tim teknis.',
                 ],
             ],
@@ -788,7 +972,7 @@ class PenetapanKonteksForm extends Component
                 [
                     'nama_sumber_daya' => 'Ruang Pelayanan Alternatif / Posko Layanan Sementara',
                     'kuantitas' => '1 ruang',
-                    'sumber_penyedia' => $instansi . ' / Mal Pelayanan Publik / Gedung Pemda',
+                    'sumber_penyedia' => $instansi.' / Mal Pelayanan Publik / Gedung Pemda',
                     'strategi_mitigasi' => 'Menetapkan lokasi kerja alternatif apabila ruang pelayanan utama tidak dapat digunakan.',
                 ],
                 [
@@ -806,7 +990,7 @@ class PenetapanKonteksForm extends Component
                 [
                     'nama_sumber_daya' => 'Sumber Listrik Cadangan (UPS / Genset Gedung)',
                     'kuantitas' => '1 unit genset & UPS perangkat',
-                    'sumber_penyedia' => $instansi . ' / Bagian Umum',
+                    'sumber_penyedia' => $instansi.' / Bagian Umum',
                     'strategi_mitigasi' => 'Memeriksa ketersediaan BBM genset dan kondisi baterai UPS secara berkala setiap bulan.',
                 ],
             ],
@@ -857,7 +1041,9 @@ class PenetapanKonteksForm extends Component
             $this->sumberDayaBlocks[$kategori][] = array_merge(['id' => null], $tpl);
         }
 
-        $this->dispatch('notify', message: 'Contoh kebutuhan sumber daya berhasil dimuat. Silakan sesuaikan dan klik Simpan.', title: 'Template Dimuat');
+        $this->autoSaveQuietly();
+
+        $this->dispatch('notify', message: 'Contoh kebutuhan sumber daya berhasil dimuat dan disimpan.', title: 'Template Dimuat');
     }
 
     public function saveSumberDaya(string $kategori): void
@@ -869,8 +1055,8 @@ class PenetapanKonteksForm extends Component
 
         $this->validate([
             "sumberDayaBlocks.$kategori.*.nama_sumber_daya" => ['required', 'string', 'max:191'],
-            "sumberDayaBlocks.$kategori.*.kuantitas"        => ['required', 'string', 'max:191'],
-            "sumberDayaBlocks.$kategori.*.sumber_penyedia"  => ['required', 'string', 'max:191'],
+            "sumberDayaBlocks.$kategori.*.kuantitas" => ['required', 'string', 'max:191'],
+            "sumberDayaBlocks.$kategori.*.sumber_penyedia" => ['required', 'string', 'max:191'],
             "sumberDayaBlocks.$kategori.*.strategi_mitigasi" => ['nullable', 'string', 'max:4000'],
         ], [
             "sumberDayaBlocks.$kategori.*.nama_sumber_daya.required" => 'Nama sumber daya wajib diisi.',
@@ -910,7 +1096,7 @@ class PenetapanKonteksForm extends Component
         });
 
         $label = MkbSumberDaya::KATEGORI_LABELS[$kategori] ?? 'Sumber Daya';
-        $this->dispatch('notify', message: $label . ' berhasil disimpan.', title: 'Berhasil Disimpan');
+        $this->dispatch('notify', message: $label.' berhasil disimpan.', title: 'Berhasil Disimpan');
     }
 
     public function addAksesTikRow(): void
@@ -968,7 +1154,9 @@ class PenetapanKonteksForm extends Component
             $this->aksesTikBlocks[] = array_merge(['id' => null], $tpl);
         }
 
-        $this->dispatch('notify', message: 'Contoh keperluan akses sistem TIK berhasil dimuat.', title: 'Template Dimuat');
+        $this->autoSaveQuietly();
+
+        $this->dispatch('notify', message: 'Contoh keperluan akses sistem TIK berhasil dimuat dan disimpan.', title: 'Template Dimuat');
     }
 
     public function saveAksesTik(): void
@@ -978,7 +1166,7 @@ class PenetapanKonteksForm extends Component
         $this->validate([
             'aksesTikBlocks.*.sistem_tik' => ['required', 'string', 'max:191'],
             'aksesTikBlocks.*.tipe_akses' => ['required', 'string', 'max:191'],
-            'aksesTikBlocks.*.komentar'   => ['nullable', 'string', 'max:4000'],
+            'aksesTikBlocks.*.komentar' => ['nullable', 'string', 'max:4000'],
         ], [
             'aksesTikBlocks.*.sistem_tik.required' => 'Nama Sistem TIK wajib diisi.',
             'aksesTikBlocks.*.tipe_akses.required' => 'Tipe akses yang dibutuhkan wajib diisi.',
@@ -1022,23 +1210,23 @@ class PenetapanKonteksForm extends Component
             ->get();
 
         return view('livewire.mkb.penetapan-konteks.form', [
-            'isEditable'       => $this->konteks->isEditableByOperator() && ! $user->isAdmin(),
-            'tabs'             => self::TABS,
+            'isEditable' => $this->konteks->isEditableByOperator() && ! $user->isAdmin(),
+            'tabs' => self::TABS,
             'jenisLayananOpts' => MkbKonteks::JENIS_LAYANAN_OPTIONS,
-            'kategoriOpts'     => MkbKonteks::KATEGORI_LAYANAN_OPTIONS,
-            'penggunaOpts'     => MkbKonteks::PENGGUNA_UTAMA_OPTIONS,
-            'jenisTimLabels'   => MkbTim::JENIS_TIM_LABELS,
-            'wewenangTimOpts'  => MkbTim::WEWENANG_TIM_MKB_OPTIONS,
+            'kategoriOpts' => MkbKonteks::KATEGORI_LAYANAN_OPTIONS,
+            'penggunaOpts' => MkbKonteks::PENGGUNA_UTAMA_OPTIONS,
+            'jenisTimLabels' => MkbTim::JENIS_TIM_LABELS,
+            'wewenangTimOpts' => MkbTim::WEWENANG_TIM_MKB_OPTIONS,
             'kategoriSdLabels' => MkbSumberDaya::KATEGORI_LABELS,
-            'breadcrumb'       => [
+            'breadcrumb' => [
                 'Manajemen Keberlangsungan' => $user->isAdmin()
                     ? route('admin.review.mkb.konteks', $this->konteks->layanan_id)
                     : route('konteks-mkb.index'),
-                'Konteks ' . $this->konteks->tahun_penilaian => route('konteks-mkb.form', $this->konteks),
+                'Konteks '.$this->konteks->tahun_penilaian => route('konteks-mkb.form', $this->konteks),
                 'Aspek 1: Penetapan Konteks' => null,
             ],
         ])->layout('components.layouts.app', [
-            'mkbKonteks'       => $this->konteks,
+            'mkbKonteks' => $this->konteks,
             'availableKonteks' => $availableKonteks,
         ]);
     }

@@ -53,11 +53,17 @@
                         class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white shadow-xs transition cursor-pointer">
                     Simpan Semua Strategi
                 </button>
+                <button type="button"
+                        wire:click="saveAndNext"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-surface border border-border text-text hover:text-accent transition cursor-pointer">
+                    Lanjut ke Aspek 4 (Uji Coba / Form 12) →
+                </button>
+            @else
+                <a href="{{ route('mkb.uji-coba.index', $konteks) }}"
+                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-surface border border-border text-text hover:text-accent transition">
+                    Lanjut ke Aspek 4 (Uji Coba / Form 12) →
+                </a>
             @endif
-            <a href="{{ route('mkb.uji-coba.index', $konteks) }}"
-               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-surface border border-border text-text hover:text-accent transition">
-                Lanjut ke Aspek 4 (Uji Coba / Form 12) →
-            </a>
         </div>
     </div>
 

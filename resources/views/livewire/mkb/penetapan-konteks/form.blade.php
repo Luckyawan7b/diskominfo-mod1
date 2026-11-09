@@ -1070,10 +1070,11 @@
                                             class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white shadow-xs transition cursor-pointer">
                                         Simpan {{ $sdSubTabs[$activeSdSubTab]['code'] ?? 'Sumber Daya' }}
                                     </button>
-                                    <a href="{{ route('mkb.kritikalitas.form', $konteks) }}"
-                                       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                                    <button type="button"
+                                            wire:click="saveAndGoToKritikalitas"
+                                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
                                         Selesai Aspek 1 → Lanjut ke BIA 1.0
-                                    </a>
+                                    </button>
                                 </div>
                             </div>
                         @endif

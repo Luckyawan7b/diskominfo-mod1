@@ -341,11 +341,17 @@
                         </svg>
                         Simpan Formulir 9 (BIA 1.0)
                     </button>
+                    <button type="button"
+                            wire:click="saveAndNext"
+                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-surface-soft border border-border text-text hover:text-accent transition cursor-pointer">
+                        Lanjut ke Formulir 10 (BIA 1.1) →
+                    </button>
+                @else
+                    <a href="{{ route('mkb.dampak.index', $konteks) }}"
+                       class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-surface-soft border border-border text-text hover:text-accent transition">
+                        Lanjut ke Formulir 10 (BIA 1.1) →
+                    </a>
                 @endif
-                <a href="{{ route('mkb.dampak.index', $konteks) }}"
-                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-surface-soft border border-border text-text hover:text-accent transition">
-                    Lanjut ke Formulir 10 (BIA 1.1) →
-                </a>
             </div>
         </div>
     </div>

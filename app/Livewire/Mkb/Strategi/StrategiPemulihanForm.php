@@ -47,26 +47,26 @@ class StrategiPemulihanForm extends Component
             $strat = $d->strategiPemulihan;
 
             return [
-                'dampak_id'               => $d->id,
-                'strategi_id'             => $strat?->id,
-                'urutan'                  => $strat?->urutan ?? ($idx + 1),
-                'prioritas_pemulihan'     => $d->prioritas_pemulihan ?? ($idx + 1),
-                'potensi_insiden'         => $d->potensi_insiden,
-                'modul_terkait'           => $d->modul_terkait,
-                'mtpd'                    => $d->mtpd,
-                'rto'                     => $d->rto,
-                'rpo'                     => $d->rpo,
-                'mbco'                    => $d->mbco,
-                'kategori_dampak'         => $d->kategori_dampak,
-                'kategori_bia'            => $d->kategori_keberlangsungan ?: 'BCP',
-                'skenario_1'              => $d->skenario_1,
-                'skenario_2'              => $d->skenario_2,
-                'skenario_3'              => $d->skenario_3,
+                'dampak_id' => $d->id,
+                'strategi_id' => $strat?->id,
+                'urutan' => $strat?->urutan ?? ($idx + 1),
+                'prioritas_pemulihan' => $d->prioritas_pemulihan ?? ($idx + 1),
+                'potensi_insiden' => $d->potensi_insiden,
+                'modul_terkait' => $d->modul_terkait,
+                'mtpd' => $d->mtpd,
+                'rto' => $d->rto,
+                'rpo' => $d->rpo,
+                'mbco' => $d->mbco,
+                'kategori_dampak' => $d->kategori_dampak,
+                'kategori_bia' => $d->kategori_keberlangsungan ?: 'BCP',
+                'skenario_1' => $d->skenario_1,
+                'skenario_2' => $d->skenario_2,
+                'skenario_3' => $d->skenario_3,
                 // Editable fields for Formulir 11:
-                'jenis_kejadian'          => $strat?->jenis_kejadian ?? $this->guessJenisKejadian($d),
-                'kategori_pemulihan'      => $strat?->kategori_pemulihan ?: ($d->kategori_keberlangsungan ?: 'BCP'),
-                'metode_pemulihan'        => $strat?->metode_pemulihan ?? '',
-                'langkah_pemulihan'       => $strat?->langkah_pemulihan ?? '',
+                'jenis_kejadian' => $strat?->jenis_kejadian ?? $this->guessJenisKejadian($d),
+                'kategori_pemulihan' => $strat?->kategori_pemulihan ?: ($d->kategori_keberlangsungan ?: 'BCP'),
+                'metode_pemulihan' => $strat?->metode_pemulihan ?? '',
+                'langkah_pemulihan' => $strat?->langkah_pemulihan ?? '',
             ];
         })->all();
     }
@@ -74,20 +74,11 @@ class StrategiPemulihanForm extends Component
     private function guessJenisKejadian(MkbAnalisisDampak $d): string
     {
         $text = strtolower($d->potensi_insiden ?? '');
-        if (str_contains($text, 'internet') || str_contains($text, 'jaringan')) {
-            return 'Gangguan Koneksi Jaringan / Internet Operasional';
-        }
-        if (str_contains($text, 'komputer') || str_contains($text, 'listrik') || str_contains($text, 'loket')) {
-            return 'Gangguan Perangkat Kerja / Fasilitas Ruang Pelayanan';
-        }
-        if (str_contains($text, 'integrasi') || str_contains($text, 'tte') || str_contains($text, 'eksternal')) {
-            return 'Gangguan Layanan Integrasi Pihak Ketiga';
+        if (str_contains($text, 'pusat data') || str_contains($text, 'data center')) {
+            return 'Gangguan Total Pusat Data (Data Center Utama)';
         }
         if (str_contains($text, 'basis data') || str_contains($text, 'database')) {
             return 'Kegagalan / Kerusakan Basis Data (Database)';
-        }
-        if (str_contains($text, 'pusat data') || str_contains($text, 'data center')) {
-            return 'Gangguan Total Pusat Data (Data Center Utama)';
         }
         if (str_contains($text, 'siber') || str_contains($text, 'ransomware') || str_contains($text, 'malware')) {
             return 'Insiden Keamanan Siber (Malware / Ransomware)';
@@ -97,6 +88,15 @@ class StrategiPemulihanForm extends Component
         }
         if (str_contains($text, 'server')) {
             return 'Kegagalan Server Aplikasi Utama';
+        }
+        if (str_contains($text, 'integrasi') || str_contains($text, 'tte') || str_contains($text, 'eksternal')) {
+            return 'Gangguan Layanan Integrasi Pihak Ketiga';
+        }
+        if (str_contains($text, 'internet') || str_contains($text, 'jaringan')) {
+            return 'Gangguan Koneksi Jaringan / Internet Operasional';
+        }
+        if (str_contains($text, 'komputer') || str_contains($text, 'listrik') || str_contains($text, 'loket')) {
+            return 'Gangguan Perangkat Kerja / Fasilitas Ruang Pelayanan';
         }
 
         return 'Gangguan Operasional & Teknis Layanan';
@@ -114,7 +114,7 @@ class StrategiPemulihanForm extends Component
 
         if (empty(trim($card['metode_pemulihan']))) {
             $this->cards[$index]['metode_pemulihan'] = match ($kat) {
-                'DRP' => 'Pemulihan teknis pada server/database cadangan (restore backup / failover ke DRC) sesuai target RTO (' . ($card['rto'] ?: '2 jam') . ') dan RPO (' . ($card['rpo'] ?: '1 jam') . '), disertai pengamanan antrean layanan.',
+                'DRP' => 'Pemulihan teknis pada server/database cadangan (restore backup / failover ke DRC) sesuai target RTO ('.($card['rto'] ?: '2 jam').') dan RPO ('.($card['rpo'] ?: '1 jam').'), disertai pengamanan antrean layanan.',
                 'Hybrid' => 'Kombinasi isolasi/perbaikan teknis sistem (DRP) secara paralel dengan pengalihan pelayanan masyarakat ke prosedur alternatif/manual sementara (BCP).',
                 default => 'Pengalihan proses penerimaan dan pemeriksaan layanan ke prosedur alternatif/manual (workaround) agar kapasitas minimum (MBCO) tetap terpenuhi selama gangguan diperbaiki.',
             };
@@ -125,14 +125,16 @@ class StrategiPemulihanForm extends Component
         $s3 = trim($card['skenario_3'] ?? '') ?: 'Memvalidasi fungsi layanan utama setelah perbaikan selesai dan merekonsiliasi data sementara ke dalam aplikasi.';
 
         $this->cards[$index]['langkah_pemulihan'] = implode("\n", [
-            '1. Deteksi & Pelaporan Awal: Petugas melaporkan gangguan kepada Tim Tanggap Insiden dan memverifikasi dampak pada ' . ($card['modul_terkait'] ?: 'layanan') . '.',
-            '2. Tahap Respons Cepat (Skenario 1): ' . $s1,
-            '3. Tahap Pengalihan / Pemulihan Cadangan (Skenario 2): ' . $s2,
-            '4. Pemantauan Target Waktu: Memastikan pemulihan berjalan dalam batas RTO (' . ($card['rto'] ?: '-') . ') sebelum melewati MTPD (' . ($card['mtpd'] ?: '-') . ').',
-            '5. Tahap Normalisasi & Rekonsiliasi (Skenario 3): ' . $s3,
+            '1. Deteksi & Pelaporan Awal: Petugas melaporkan gangguan kepada Tim Tanggap Insiden dan memverifikasi dampak pada '.($card['modul_terkait'] ?: 'layanan').'.',
+            '2. Tahap Respons Cepat (Skenario 1): '.$s1,
+            '3. Tahap Pengalihan / Pemulihan Cadangan (Skenario 2): '.$s2,
+            '4. Pemantauan Target Waktu: Memastikan pemulihan berjalan dalam batas RTO ('.($card['rto'] ?: '-').') sebelum melewati MTPD ('.($card['mtpd'] ?: '-').').',
+            '5. Tahap Normalisasi & Rekonsiliasi (Skenario 3): '.$s3,
         ]);
 
-        $this->dispatch('notify', message: 'Kerangka metode dan langkah pemulihan berhasil disusun otomatis dari Skenario 1, 2, dan 3 (Formulir 10).', title: 'Kerangka Disalin');
+        $this->persistCardQuietly($index);
+
+        $this->dispatch('notify', message: 'Kerangka metode dan langkah pemulihan berhasil disusun otomatis dari Skenario 1, 2, dan 3 (Formulir 10) dan disimpan.', title: 'Kerangka Disalin & Disimpan');
     }
 
     public function autoFillAllFromBia(): void
@@ -141,7 +143,53 @@ class StrategiPemulihanForm extends Component
         foreach (array_keys($this->cards) as $index) {
             $this->copyFromSkenario($index);
         }
-        $this->dispatch('notify', message: 'Seluruh kartu strategi telah diisi otomatis dari Skenario BIA 1.1. Silakan klik "Simpan Semua Strategi".', title: 'Otomatisasi Selesai');
+        $this->dispatch('notify', message: 'Seluruh kartu strategi telah diisi otomatis dari Skenario BIA 1.1 dan disimpan.', title: 'Otomatisasi Selesai');
+    }
+
+    public function saveAndNext(): void
+    {
+        $user = auth()->user();
+        if ($user && ! $user->isAdmin() && $this->konteks->isEditableByOperator()) {
+            foreach (array_keys($this->cards) as $index) {
+                $this->persistCardQuietly($index);
+            }
+        }
+
+        $this->redirect(route('mkb.uji-coba.index', $this->konteks), navigate: false);
+    }
+
+    private function persistCardQuietly(int $index): void
+    {
+        if (! isset($this->cards[$index])) {
+            return;
+        }
+
+        $card = $this->cards[$index];
+        if (empty(trim($card['jenis_kejadian'] ?? '')) || empty(trim($card['metode_pemulihan'] ?? '')) || empty(trim($card['langkah_pemulihan'] ?? ''))) {
+            return;
+        }
+
+        $dampak = MkbAnalisisDampak::where('mkb_konteks_id', $this->konteks->id)
+            ->find($card['dampak_id']);
+
+        if (! $dampak) {
+            return;
+        }
+
+        $strategi = MkbStrategiPemulihan::updateOrCreate(
+            ['mkb_analisis_dampak_id' => $dampak->id],
+            [
+                'urutan' => $index + 1,
+                'jenis_kejadian' => trim($card['jenis_kejadian']),
+                'kategori_pemulihan' => in_array($card['kategori_pemulihan'] ?? '', MkbStrategiPemulihan::KATEGORI_PEMULIHAN_OPTIONS, true)
+                    ? $card['kategori_pemulihan']
+                    : 'BCP',
+                'metode_pemulihan' => trim($card['metode_pemulihan']),
+                'langkah_pemulihan' => trim($card['langkah_pemulihan']),
+            ]
+        );
+
+        $this->cards[$index]['strategi_id'] = $strategi->id;
     }
 
     public function saveStrategi(int $index): void
@@ -152,10 +200,10 @@ class StrategiPemulihanForm extends Component
         }
 
         $this->validate([
-            "cards.$index.jenis_kejadian"     => ['required', 'string', 'max:191'],
+            "cards.$index.jenis_kejadian" => ['required', 'string', 'max:191'],
             "cards.$index.kategori_pemulihan" => ['required', Rule::in(MkbStrategiPemulihan::KATEGORI_PEMULIHAN_OPTIONS)],
-            "cards.$index.metode_pemulihan"   => ['required', 'string', 'max:4000'],
-            "cards.$index.langkah_pemulihan"  => ['required', 'string', 'max:15000'],
+            "cards.$index.metode_pemulihan" => ['required', 'string', 'max:4000'],
+            "cards.$index.langkah_pemulihan" => ['required', 'string', 'max:15000'],
         ], [
             "cards.$index.jenis_kejadian.required" => 'Jenis kejadian wajib diisi.',
             "cards.$index.metode_pemulihan.required" => 'Metode pemulihan wajib diisi.',
@@ -169,16 +217,16 @@ class StrategiPemulihanForm extends Component
         $strategi = MkbStrategiPemulihan::updateOrCreate(
             ['mkb_analisis_dampak_id' => $dampak->id],
             [
-                'urutan'             => $index + 1,
-                'jenis_kejadian'     => trim($card['jenis_kejadian']),
+                'urutan' => $index + 1,
+                'jenis_kejadian' => trim($card['jenis_kejadian']),
                 'kategori_pemulihan' => $card['kategori_pemulihan'],
-                'metode_pemulihan'   => trim($card['metode_pemulihan']),
-                'langkah_pemulihan'  => trim($card['langkah_pemulihan']),
+                'metode_pemulihan' => trim($card['metode_pemulihan']),
+                'langkah_pemulihan' => trim($card['langkah_pemulihan']),
             ]
         );
 
         $this->cards[$index]['strategi_id'] = $strategi->id;
-        $this->dispatch('notify', message: 'Strategi pemulihan untuk Prioritas #' . $card['prioritas_pemulihan'] . ' berhasil disimpan.', title: 'Berhasil Disimpan');
+        $this->dispatch('notify', message: 'Strategi pemulihan untuk Prioritas #'.$card['prioritas_pemulihan'].' berhasil disimpan.', title: 'Berhasil Disimpan');
     }
 
     public function saveAll(): void
@@ -190,10 +238,10 @@ class StrategiPemulihanForm extends Component
         }
 
         $this->validate([
-            'cards.*.jenis_kejadian'     => ['required', 'string', 'max:191'],
+            'cards.*.jenis_kejadian' => ['required', 'string', 'max:191'],
             'cards.*.kategori_pemulihan' => ['required', Rule::in(MkbStrategiPemulihan::KATEGORI_PEMULIHAN_OPTIONS)],
-            'cards.*.metode_pemulihan'   => ['required', 'string', 'max:4000'],
-            'cards.*.langkah_pemulihan'  => ['required', 'string', 'max:15000'],
+            'cards.*.metode_pemulihan' => ['required', 'string', 'max:4000'],
+            'cards.*.langkah_pemulihan' => ['required', 'string', 'max:15000'],
         ], [
             'cards.*.jenis_kejadian.required' => 'Jenis kejadian wajib diisi pada seluruh kartu.',
             'cards.*.metode_pemulihan.required' => 'Metode pemulihan wajib diisi pada seluruh kartu.',
@@ -208,11 +256,11 @@ class StrategiPemulihanForm extends Component
                 $strategi = MkbStrategiPemulihan::updateOrCreate(
                     ['mkb_analisis_dampak_id' => $dampak->id],
                     [
-                        'urutan'             => $index + 1,
-                        'jenis_kejadian'     => trim($card['jenis_kejadian']),
+                        'urutan' => $index + 1,
+                        'jenis_kejadian' => trim($card['jenis_kejadian']),
                         'kategori_pemulihan' => $card['kategori_pemulihan'],
-                        'metode_pemulihan'   => trim($card['metode_pemulihan']),
-                        'langkah_pemulihan'  => trim($card['langkah_pemulihan']),
+                        'metode_pemulihan' => trim($card['metode_pemulihan']),
+                        'langkah_pemulihan' => trim($card['langkah_pemulihan']),
                     ]
                 );
 
@@ -231,17 +279,17 @@ class StrategiPemulihanForm extends Component
             ->get();
 
         return view('livewire.mkb.strategi.form', [
-            'isEditable'   => $this->konteks->isEditableByOperator() && ! $user->isAdmin(),
+            'isEditable' => $this->konteks->isEditableByOperator() && ! $user->isAdmin(),
             'kategoriOpts' => MkbStrategiPemulihan::KATEGORI_PEMULIHAN_OPTIONS,
-            'breadcrumb'   => [
+            'breadcrumb' => [
                 'Manajemen Keberlangsungan' => $user->isAdmin()
                     ? route('admin.review.mkb.konteks', $this->konteks->layanan_id)
                     : route('konteks-mkb.index'),
-                'Konteks ' . $this->konteks->tahun_penilaian => route('konteks-mkb.form', $this->konteks),
+                'Konteks '.$this->konteks->tahun_penilaian => route('konteks-mkb.form', $this->konteks),
                 'Aspek 3: Strategi Pemulihan (Form 11)' => null,
             ],
         ])->layout('components.layouts.app', [
-            'mkbKonteks'       => $this->konteks,
+            'mkbKonteks' => $this->konteks,
             'availableKonteks' => $availableKonteks,
         ]);
     }

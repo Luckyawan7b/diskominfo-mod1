@@ -16,18 +16,28 @@ use Livewire\Component;
 class UjiCobaForm extends Component
 {
     public MkbKonteks $konteks;
+
     public ?MkbUjiCoba $ujiCoba = null;
 
     // ─── Section A: Formulir 12 Header ───────────────────────────────────────
     public ?int $mkb_strategi_pemulihan_id = null;
+
     public string $kode_referensi = '';
+
     public string $judul_skenario = '';
+
     public string $daftar_insiden = '';
+
     public string $jenis_kejadian = '';
+
     public string $tujuan_uji = '';
+
     public string $jenis_uji = '';
+
     public string $tanggal_uji = '';
+
     public string $target_rto = '';
+
     public string $kriteria_keberhasilan = '';
 
     // ─── Section B: Formulir 12 Detail Langkah ───────────────────────────────
@@ -128,15 +138,15 @@ class UjiCobaForm extends Component
             $this->kode_referensi = sprintf('UCB-%s-%02d', strtoupper($kat), $nextNum);
         }
 
-        $this->judul_skenario = 'Skenario Uji Coba ' . $kat . ': ' . ($strategi->jenis_kejadian ?: 'Pemulihan Layanan');
+        $this->judul_skenario = 'Skenario Uji Coba '.$kat.': '.($strategi->jenis_kejadian ?: 'Pemulihan Layanan');
         $this->daftar_insiden = $dampak?->potensi_insiden ?: $strategi->jenis_kejadian;
         $this->jenis_kejadian = $strategi->jenis_kejadian ?? '';
         $this->target_rto = $dampak?->rto ?: '4 jam';
-        $this->tujuan_uji = 'Menguji kesiapan tim, prosedur operasional darurat, dan ketepatan waktu pemulihan agar memenuhi target RTO (' . $this->target_rto . ').';
+        $this->tujuan_uji = 'Menguji kesiapan tim, prosedur operasional darurat, dan ketepatan waktu pemulihan agar memenuhi target RTO ('.$this->target_rto.').';
         $this->jenis_uji = $kat === 'BCP'
             ? 'Tabletop Exercise (Diskusi Simulasi) & Simulasi Operasional'
             : 'Simulasi Pemulihan Teknis (Failover / Restore Backup)';
-        $this->kriteria_keberhasilan = 'Seluruh tahapan pemulihan berhasil dijalankan dalam batas waktu RTO (' . $this->target_rto . '), kapasitas pelayanan minimum (' . ($dampak?->mbco ?: 'MBCO') . ') terpenuhi, dan data tervalidasi.';
+        $this->kriteria_keberhasilan = 'Seluruh tahapan pemulihan berhasil dijalankan dalam batas waktu RTO ('.$this->target_rto.'), kapasitas pelayanan minimum ('.($dampak?->mbco ?: 'MBCO').') terpenuhi, dan data tervalidasi.';
 
         if (empty($this->langkahRows)) {
             $this->loadStandardLangkah();
@@ -169,7 +179,7 @@ class UjiCobaForm extends Component
                 'kondisi_aktual' => 'Layanan alternatif aktif dan pengguna terinformasikan.',
             ],
             [
-                'tujuan_langkah' => 'Memulihkan sistem aplikasi/database dalam batas waktu RTO (' . $rto . ')',
+                'tujuan_langkah' => 'Memulihkan sistem aplikasi/database dalam batas waktu RTO ('.$rto.')',
                 'waktu_target' => '45 – 120 menit',
                 'aktivitas' => 'Pemulihan Teknis / Pengaktifan Sistem Cadangan (Skenario 2)',
                 'aksi_detail' => 'Tim teknis memulihkan layanan aplikasi/database dari backup atau mengalihkan trafik ke server cadangan (DRC).',
@@ -232,7 +242,15 @@ class UjiCobaForm extends Component
         $this->ensureEditable();
         $templates = self::getDefaultLangkahTemplates('BCP', $this->target_rto ?: '4 jam');
         foreach ($templates as $tpl) {
-            $this->langkahRows[] = array_merge(['id' => null], $tpl);
+            if ($this->ujiCoba && $this->ujiCoba->exists) {
+                $model = MkbUjiCobaLangkah::create(array_merge($tpl, [
+                    'mkb_uji_coba_id' => $this->ujiCoba->id,
+                    'urutan' => count($this->langkahRows) + 1,
+                ]));
+                $this->langkahRows[] = array_merge(['id' => $model->id], $tpl);
+            } else {
+                $this->langkahRows[] = array_merge(['id' => null], $tpl);
+            }
         }
         $this->dispatch('notify', message: '5 tahapan uji coba standar berhasil dimuat.', title: 'Tahapan Dimuat');
     }
@@ -267,18 +285,36 @@ class UjiCobaForm extends Component
     public function loadSampleEvaluasi(): void
     {
         $this->ensureEditable();
-        $this->evaluasiRows[] = [
-            'id' => null,
-            'hasil_uji_ringkasan' => 'Pemulihan layanan berhasil diselesaikan dalam batas waktu target RTO (' . ($this->target_rto ?: '4 jam') . ') dan pelayanan alternatif berjalan sesuai MBCO.',
+        $tpl = [
+            'hasil_uji_ringkasan' => 'Pemulihan layanan berhasil diselesaikan dalam batas waktu target RTO ('.($this->target_rto ?: '4 jam').') dan pelayanan alternatif berjalan sesuai MBCO.',
             'pembelajaran' => 'Koordinasi cepat antara petugas pelayanan dan tim teknis sangat menentukan kecepatan pengalihan layanan serta ketepatan pemulihan data.',
             'kendala_hambatan' => 'Sebagian petugas baru masih memerlukan panduan singkat saat mengisi formulir penerimaan sementara dan rekonsiliasi data.',
             'rekomendasi_perbaikan' => 'Menyusun lembar panduan ringkas (1 halaman) di meja pelayanan serta menjadwalkan simulasi rutin setiap semester.',
             'jenis_perbaikan' => 'SOP, Panduan Kerja & Pelatihan Personel',
-            'penanggung_jawab' => 'Koordinator Operasional & Pengelola Aplikasi ' . ($this->konteks->nama_instansi ?: 'OPD'),
+            'penanggung_jawab' => 'Koordinator Operasional & Pengelola Aplikasi '.($this->konteks->nama_instansi ?: 'OPD'),
             'target_waktu' => 'Triwulan Berikutnya',
             'status_tindak_lanjut' => 'Direncanakan',
             'catatan' => 'Hasil evaluasi dilaporkan kepada Kepala Perangkat Daerah untuk pemutakhiran dokumen MKB.',
         ];
+
+        if ($this->ujiCoba && $this->ujiCoba->exists) {
+            $existing = $this->ujiCoba->evaluasi()->where('hasil_uji_ringkasan', $tpl['hasil_uji_ringkasan'])->first();
+            if ($existing) {
+                $this->dispatch('notify', message: 'Kerangka Evaluasi & Pembelajaran (Formulir 13) berhasil dimuat.', title: 'Template Evaluasi Dimuat');
+
+                return;
+            }
+
+            $model = MkbEvaluasi::create(array_merge($tpl, [
+                'mkb_uji_coba_id' => $this->ujiCoba->id,
+                'urutan' => count($this->evaluasiRows) + 1,
+                'kode_referensi_uji' => trim($this->kode_referensi) ?: ($this->ujiCoba->kode_referensi ?? 'UCB-01'),
+            ]));
+            $this->evaluasiRows[] = array_merge(['id' => $model->id], $tpl);
+        } else {
+            $this->evaluasiRows[] = array_merge(['id' => null], $tpl);
+        }
+
         $this->dispatch('notify', message: 'Kerangka Evaluasi & Pembelajaran (Formulir 13) berhasil dimuat.', title: 'Template Evaluasi Dimuat');
     }
 
@@ -287,26 +323,26 @@ class UjiCobaForm extends Component
         $this->ensureEditable();
 
         $this->validate([
-            'kode_referensi'                        => ['required', 'string', 'max:100'],
-            'judul_skenario'                        => ['required', 'string', 'max:191'],
-            'daftar_insiden'                        => ['required', 'string', 'max:4000'],
-            'jenis_kejadian'                        => ['nullable', 'string', 'max:191'],
-            'tujuan_uji'                            => ['nullable', 'string', 'max:4000'],
-            'jenis_uji'                             => ['nullable', 'string', 'max:191'],
-            'tanggal_uji'                           => ['nullable', 'date'],
-            'target_rto'                            => ['nullable', 'string', 'max:100'],
-            'kriteria_keberhasilan'                 => ['nullable', 'string', 'max:4000'],
-            'langkahRows.*.tujuan_langkah'          => ['required', 'string', 'max:4000'],
-            'langkahRows.*.aktivitas'               => ['required', 'string', 'max:191'],
-            'langkahRows.*.aksi_detail'             => ['required', 'string', 'max:4000'],
-            'langkahRows.*.output_diharapkan'       => ['required', 'string', 'max:4000'],
-            'evaluasiRows.*.hasil_uji_ringkasan'    => ['required', 'string', 'max:4000'],
-            'evaluasiRows.*.pembelajaran'           => ['required', 'string', 'max:4000'],
-            'evaluasiRows.*.rekomendasi_perbaikan'  => ['required', 'string', 'max:4000'],
-            'evaluasiRows.*.jenis_perbaikan'        => ['required', 'string', 'max:191'],
-            'evaluasiRows.*.penanggung_jawab'       => ['required', 'string', 'max:191'],
-            'evaluasiRows.*.target_waktu'           => ['required', 'string', 'max:191'],
-            'evaluasiRows.*.status_tindak_lanjut'   => ['required', Rule::in(MkbEvaluasi::STATUS_OPTIONS)],
+            'kode_referensi' => ['required', 'string', 'max:100'],
+            'judul_skenario' => ['required', 'string', 'max:191'],
+            'daftar_insiden' => ['required', 'string', 'max:4000'],
+            'jenis_kejadian' => ['nullable', 'string', 'max:191'],
+            'tujuan_uji' => ['nullable', 'string', 'max:4000'],
+            'jenis_uji' => ['nullable', 'string', 'max:191'],
+            'tanggal_uji' => ['nullable', 'date'],
+            'target_rto' => ['nullable', 'string', 'max:100'],
+            'kriteria_keberhasilan' => ['nullable', 'string', 'max:4000'],
+            'langkahRows.*.tujuan_langkah' => ['required', 'string', 'max:4000'],
+            'langkahRows.*.aktivitas' => ['required', 'string', 'max:191'],
+            'langkahRows.*.aksi_detail' => ['required', 'string', 'max:4000'],
+            'langkahRows.*.output_diharapkan' => ['required', 'string', 'max:4000'],
+            'evaluasiRows.*.hasil_uji_ringkasan' => ['required', 'string', 'max:4000'],
+            'evaluasiRows.*.pembelajaran' => ['required', 'string', 'max:4000'],
+            'evaluasiRows.*.rekomendasi_perbaikan' => ['required', 'string', 'max:4000'],
+            'evaluasiRows.*.jenis_perbaikan' => ['required', 'string', 'max:191'],
+            'evaluasiRows.*.penanggung_jawab' => ['required', 'string', 'max:191'],
+            'evaluasiRows.*.target_waktu' => ['required', 'string', 'max:191'],
+            'evaluasiRows.*.status_tindak_lanjut' => ['required', Rule::in(MkbEvaluasi::STATUS_OPTIONS)],
         ], [
             'kode_referensi.required' => 'Kode referensi uji coba wajib diisi.',
             'judul_skenario.required' => 'Judul skenario uji coba wajib diisi.',
@@ -327,17 +363,17 @@ class UjiCobaForm extends Component
 
         DB::transaction(function () {
             $headerPayload = [
-                'mkb_konteks_id'            => $this->konteks->id,
+                'mkb_konteks_id' => $this->konteks->id,
                 'mkb_strategi_pemulihan_id' => $this->mkb_strategi_pemulihan_id ?: null,
-                'kode_referensi'            => trim($this->kode_referensi),
-                'judul_skenario'            => trim($this->judul_skenario),
-                'daftar_insiden'            => trim($this->daftar_insiden),
-                'jenis_kejadian'            => filled($this->jenis_kejadian) ? trim($this->jenis_kejadian) : null,
-                'tujuan_uji'                => filled($this->tujuan_uji) ? trim($this->tujuan_uji) : null,
-                'jenis_uji'                 => filled($this->jenis_uji) ? trim($this->jenis_uji) : null,
-                'tanggal_uji'               => filled($this->tanggal_uji) ? $this->tanggal_uji : null,
-                'target_rto'                => filled($this->target_rto) ? trim($this->target_rto) : null,
-                'kriteria_keberhasilan'     => filled($this->kriteria_keberhasilan) ? trim($this->kriteria_keberhasilan) : null,
+                'kode_referensi' => trim($this->kode_referensi),
+                'judul_skenario' => trim($this->judul_skenario),
+                'daftar_insiden' => trim($this->daftar_insiden),
+                'jenis_kejadian' => filled($this->jenis_kejadian) ? trim($this->jenis_kejadian) : null,
+                'tujuan_uji' => filled($this->tujuan_uji) ? trim($this->tujuan_uji) : null,
+                'jenis_uji' => filled($this->jenis_uji) ? trim($this->jenis_uji) : null,
+                'tanggal_uji' => filled($this->tanggal_uji) ? $this->tanggal_uji : null,
+                'target_rto' => filled($this->target_rto) ? trim($this->target_rto) : null,
+                'kriteria_keberhasilan' => filled($this->kriteria_keberhasilan) ? trim($this->kriteria_keberhasilan) : null,
             ];
 
             if ($this->ujiCoba && $this->ujiCoba->exists) {
@@ -350,16 +386,16 @@ class UjiCobaForm extends Component
             $keptLangkahIds = [];
             foreach ($this->langkahRows as $idx => $row) {
                 $lPayload = [
-                    'mkb_uji_coba_id'   => $this->ujiCoba->id,
-                    'urutan'            => $idx + 1,
-                    'tujuan_langkah'    => trim($row['tujuan_langkah']),
-                    'waktu_target'      => filled($row['waktu_target'] ?? null) ? trim($row['waktu_target']) : null,
-                    'aktivitas'         => trim($row['aktivitas']),
-                    'aksi_detail'       => trim($row['aksi_detail']),
-                    'pic'               => filled($row['pic'] ?? null) ? trim($row['pic']) : null,
+                    'mkb_uji_coba_id' => $this->ujiCoba->id,
+                    'urutan' => $idx + 1,
+                    'tujuan_langkah' => trim($row['tujuan_langkah']),
+                    'waktu_target' => filled($row['waktu_target'] ?? null) ? trim($row['waktu_target']) : null,
+                    'aktivitas' => trim($row['aktivitas']),
+                    'aksi_detail' => trim($row['aksi_detail']),
+                    'pic' => filled($row['pic'] ?? null) ? trim($row['pic']) : null,
                     'output_diharapkan' => trim($row['output_diharapkan']),
-                    'waktu_aktual'      => filled($row['waktu_aktual'] ?? null) ? trim($row['waktu_aktual']) : null,
-                    'kondisi_aktual'    => filled($row['kondisi_aktual'] ?? null) ? trim($row['kondisi_aktual']) : null,
+                    'waktu_aktual' => filled($row['waktu_aktual'] ?? null) ? trim($row['waktu_aktual']) : null,
+                    'kondisi_aktual' => filled($row['kondisi_aktual'] ?? null) ? trim($row['kondisi_aktual']) : null,
                 ];
 
                 if (! empty($row['id'])) {
@@ -381,18 +417,18 @@ class UjiCobaForm extends Component
             $keptEvaluasiIds = [];
             foreach ($this->evaluasiRows as $idx => $eRow) {
                 $ePayload = [
-                    'mkb_uji_coba_id'       => $this->ujiCoba->id,
-                    'urutan'                => $idx + 1,
-                    'kode_referensi_uji'    => trim($this->kode_referensi),
-                    'hasil_uji_ringkasan'   => trim($eRow['hasil_uji_ringkasan']),
-                    'pembelajaran'          => trim($eRow['pembelajaran']),
-                    'kendala_hambatan'      => filled($eRow['kendala_hambatan'] ?? null) ? trim($eRow['kendala_hambatan']) : null,
+                    'mkb_uji_coba_id' => $this->ujiCoba->id,
+                    'urutan' => $idx + 1,
+                    'kode_referensi_uji' => trim($this->kode_referensi),
+                    'hasil_uji_ringkasan' => trim($eRow['hasil_uji_ringkasan']),
+                    'pembelajaran' => trim($eRow['pembelajaran']),
+                    'kendala_hambatan' => filled($eRow['kendala_hambatan'] ?? null) ? trim($eRow['kendala_hambatan']) : null,
                     'rekomendasi_perbaikan' => trim($eRow['rekomendasi_perbaikan']),
-                    'jenis_perbaikan'       => trim($eRow['jenis_perbaikan']),
-                    'penanggung_jawab'      => trim($eRow['penanggung_jawab']),
-                    'target_waktu'          => trim($eRow['target_waktu']),
-                    'status_tindak_lanjut'  => $eRow['status_tindak_lanjut'],
-                    'catatan'               => filled($eRow['catatan'] ?? null) ? trim($eRow['catatan']) : null,
+                    'jenis_perbaikan' => trim($eRow['jenis_perbaikan']),
+                    'penanggung_jawab' => trim($eRow['penanggung_jawab']),
+                    'target_waktu' => trim($eRow['target_waktu']),
+                    'status_tindak_lanjut' => $eRow['status_tindak_lanjut'],
+                    'catatan' => filled($eRow['catatan'] ?? null) ? trim($eRow['catatan']) : null,
                 ];
 
                 if (! empty($eRow['id'])) {
@@ -437,20 +473,20 @@ class UjiCobaForm extends Component
             : null;
 
         return view('livewire.mkb.uji-coba.form', [
-            'isEditable'       => $this->konteks->isEditableByOperator() && ! $user->isAdmin(),
-            'strategis'        => $strategis,
+            'isEditable' => $this->konteks->isEditableByOperator() && ! $user->isAdmin(),
+            'strategis' => $strategis,
             'selectedStrategi' => $selectedStrategi,
-            'statusOpts'       => MkbEvaluasi::STATUS_OPTIONS,
-            'breadcrumb'       => [
+            'statusOpts' => MkbEvaluasi::STATUS_OPTIONS,
+            'breadcrumb' => [
                 'Manajemen Keberlangsungan' => $user->isAdmin()
                     ? route('admin.review.mkb.konteks', $this->konteks->layanan_id)
                     : route('konteks-mkb.index'),
-                'Konteks ' . $this->konteks->tahun_penilaian => route('konteks-mkb.form', $this->konteks),
+                'Konteks '.$this->konteks->tahun_penilaian => route('konteks-mkb.form', $this->konteks),
                 'Uji Coba & Evaluasi' => route('mkb.uji-coba.index', $this->konteks),
                 $this->ujiCoba?->exists ? $this->kode_referensi : 'Buat Skenario Uji Coba' => null,
             ],
         ])->layout('components.layouts.app', [
-            'mkbKonteks'       => $this->konteks,
+            'mkbKonteks' => $this->konteks,
             'availableKonteks' => $availableKonteks,
         ]);
     }
