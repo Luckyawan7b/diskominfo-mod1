@@ -22,6 +22,15 @@ use App\Livewire\Mpr\Persetujuan\PersetujuanForm;
 use App\Livewire\Mpr\Perubahan\PerubahanForm;
 use App\Livewire\Mpr\Perubahan\PerubahanHub;
 use App\Livewire\Mpr\Perubahan\PerubahanIndex;
+use App\Livewire\Mkb\Bia\AnalisisDampakForm;
+use App\Livewire\Mkb\Bia\AnalisisDampakIndex;
+use App\Livewire\Mkb\Bia\KritikalitasForm;
+use App\Livewire\Mkb\Konteks\KonteksMkbHub;
+use App\Livewire\Mkb\Konteks\KonteksMkbIndex;
+use App\Livewire\Mkb\PenetapanKonteks\PenetapanKonteksForm;
+use App\Livewire\Mkb\Strategi\StrategiPemulihanForm;
+use App\Livewire\Mkb\UjiCoba\UjiCobaForm;
+use App\Livewire\Mkb\UjiCoba\UjiCobaIndex;
 use App\Livewire\Mpn\IndikatorCapaian\IndikatorCapaianForm;
 use App\Livewire\Mpn\Pengetahuan\PengetahuanIndex;
 use App\Livewire\Mpn\Pengetahuan\PengetahuanForm;
@@ -117,6 +126,30 @@ Route::middleware('auth')->group(function () {
                     Route::get('/perubahan/{perubahan}/evaluasi', EvaluasiForm::class)->name('mpr.evaluasi.form');
                 });
         });
+
+        // Modul Manajemen Keberlangsungan Bisnis (MKB — BCP/DRP)
+        Route::prefix('manajemen-keberlangsungan')->group(function () {
+            Route::get('/', KonteksMkbIndex::class)->name('konteks-mkb.index');
+
+            Route::prefix('konteks/{konteks}')
+                ->middleware('konteks.access:App\Models\MkbKonteks')
+                ->group(function () {
+                    Route::get('/', KonteksMkbHub::class)->name('konteks-mkb.form');
+                    Route::get('/penetapan-konteks', PenetapanKonteksForm::class)->name('mkb.penetapan-konteks.form');
+
+                    Route::get('/kritikalitas', KritikalitasForm::class)->name('mkb.kritikalitas.form');
+
+                    Route::get('/analisis-dampak', AnalisisDampakIndex::class)->name('mkb.dampak.index');
+                    Route::get('/analisis-dampak/baru', AnalisisDampakForm::class)->name('mkb.dampak.create');
+                    Route::get('/analisis-dampak/{dampak}', AnalisisDampakForm::class)->name('mkb.dampak.form');
+
+                    Route::get('/strategi-pemulihan', StrategiPemulihanForm::class)->name('mkb.strategi.form');
+
+                    Route::get('/uji-coba', UjiCobaIndex::class)->name('mkb.uji-coba.index');
+                    Route::get('/uji-coba/baru', UjiCobaForm::class)->name('mkb.uji-coba.create');
+                    Route::get('/uji-coba/{ujiCoba}', UjiCobaForm::class)->name('mkb.uji-coba.form');
+                });
+        });
     });
 
     // ─── Admin Only Routes ────────────────────────────────────────────────────
@@ -125,6 +158,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/review/layanan/{layanan}', KonteksIndex::class)->name('review.konteks');
         Route::get('/review/mpn/layanan/{layanan}', KonteksMpnIndex::class)->name('review.mpn.konteks');
         Route::get('/review/mpr/layanan/{layanan}', KonteksMprIndex::class)->name('review.mpr.konteks');
+        Route::get('/review/mkb/layanan/{layanan}', KonteksMkbIndex::class)->name('review.mkb.konteks');
         Route::get('/user', UserIndex::class)->name('user.index');
         Route::get('/trash', TrashIndex::class)->name('trash.index');
     });

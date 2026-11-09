@@ -3,6 +3,11 @@
 namespace App\Services;
 
 use App\Models\Layanan;
+use App\Models\MkbAnalisisDampak;
+use App\Models\MkbKonteks;
+use App\Models\MkbKritikalitas;
+use App\Models\MkbStrategiPemulihan;
+use App\Models\MkbUjiCoba;
 use App\Models\MpnKonteks;
 use App\Models\MpnPengetahuan;
 use App\Models\MpnPengumpulan;
@@ -49,7 +54,7 @@ class LayananRingkasanData
         $mr = $this->hitungMr($layanan->id, $denganTerhapus);
         $mpn = $this->hitungMpn($layanan->id, $denganTerhapus);
         $mpr = $this->hitungMpr($layanan->id, $denganTerhapus);
-        $mk = ['konteks' => 0];
+        $mk = $this->hitungMkb($layanan->id, $denganTerhapus);
         $mrl = ['konteks' => 0];
 
         $totalMr = array_sum($mr);
@@ -102,14 +107,18 @@ class LayananRingkasanData
                 ],
             ],
             'mk' => [
-                'kode' => 'MK',
+                'kode' => 'MKB',
                 'nama' => 'Manajemen Keberlangsungan',
-                'aktif' => false,
+                'aktif' => true,
                 'terisi' => $totalMk > 0,
                 'total' => $totalMk,
                 'rincian' => $mk,
                 'label_rincian' => [
                     'konteks' => 'Konteks Keberlangsungan',
+                    'kritikalitas' => 'Penilaian Kritikalitas (BIA 1.0)',
+                    'analisis_dampak' => 'Analisis Dampak Bisnis (BIA 1.1)',
+                    'strategi' => 'Strategi Pemulihan (BCS)',
+                    'uji_coba' => 'Skenario Uji Coba',
                 ],
             ],
             'mrl' => [
@@ -273,6 +282,46 @@ class LayananRingkasanData
             'perubahan' => $perubahanIds->count(),
             'analisis_risiko' => $jumlahAnalisisRisiko,
             'lampiran_logbook' => $jumlahLampiranLogbook,
+        ];
+    }
+
+    /**
+     * @return array{konteks: int, kritikalitas: int, analisis_dampak: int, strategi: int, uji_coba: int}
+     */
+    private function hitungMkb(int $layananId, bool $denganTerhapus): array
+    {
+        $konteksQuery = $denganTerhapus ? MkbKonteks::withTrashed() : MkbKonteks::query();
+        $konteksIds = $konteksQuery->where('layanan_id', $layananId)->pluck('id');
+
+        if ($konteksIds->isEmpty()) {
+            return [
+                'konteks' => 0,
+                'kritikalitas' => 0,
+                'analisis_dampak' => 0,
+                'strategi' => 0,
+                'uji_coba' => 0,
+            ];
+        }
+
+        $jumlahKritikalitas = MkbKritikalitas::whereIn('mkb_konteks_id', $konteksIds)->count();
+
+        $dampakQuery = $denganTerhapus ? MkbAnalisisDampak::withTrashed() : MkbAnalisisDampak::query();
+        $dampakIds = $dampakQuery->whereIn('mkb_konteks_id', $konteksIds)->pluck('id');
+
+        $jumlahStrategi = 0;
+        if ($dampakIds->isNotEmpty()) {
+            $jumlahStrategi = MkbStrategiPemulihan::whereIn('mkb_analisis_dampak_id', $dampakIds)->count();
+        }
+
+        $ujiCobaQuery = $denganTerhapus ? MkbUjiCoba::withTrashed() : MkbUjiCoba::query();
+        $jumlahUjiCoba = $ujiCobaQuery->whereIn('mkb_konteks_id', $konteksIds)->count();
+
+        return [
+            'konteks' => $konteksIds->count(),
+            'kritikalitas' => $jumlahKritikalitas,
+            'analisis_dampak' => $dampakIds->count(),
+            'strategi' => $jumlahStrategi,
+            'uji_coba' => $jumlahUjiCoba,
         ];
     }
 }

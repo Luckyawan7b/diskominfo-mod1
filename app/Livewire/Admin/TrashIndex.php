@@ -3,6 +3,9 @@
 namespace App\Livewire\Admin;
 
 use App\Models\Layanan;
+use App\Models\MkbAnalisisDampak;
+use App\Models\MkbKonteks;
+use App\Models\MkbUjiCoba;
 use App\Models\MpnKonteks;
 use App\Models\MpnPengetahuan;
 use App\Models\MprAnalisisRisiko;
@@ -41,6 +44,9 @@ class TrashIndex extends Component
             'mpr_konteks'   => MprKonteks::class,
             'mpr_perubahan' => MprPerubahan::class,
             'mpr_analisis_risiko' => MprAnalisisRisiko::class,
+            'mkb_konteks'   => MkbKonteks::class,
+            'mkb_analisis_dampak' => MkbAnalisisDampak::class,
+            'mkb_uji_coba'  => MkbUjiCoba::class,
             'user'          => User::class,
         ];
     }
@@ -136,6 +142,9 @@ class TrashIndex extends Component
             'mpr_konteks'     => MprKonteks::onlyTrashed()->with(['deletedBy', 'layanan'])->latest('deleted_at')->get(),
             'mpr_perubahan'   => MprPerubahan::onlyTrashed()->with('deletedBy')->latest('deleted_at')->get(),
             'mpr_analisis_risiko' => MprAnalisisRisiko::onlyTrashed()->with('deletedBy')->latest('deleted_at')->get(),
+            'mkb_konteks'     => MkbKonteks::onlyTrashed()->with(['deletedBy', 'layanan'])->latest('deleted_at')->get(),
+            'mkb_analisis_dampak' => MkbAnalisisDampak::onlyTrashed()->with(['deletedBy', 'konteks'])->latest('deleted_at')->get(),
+            'mkb_uji_coba'    => MkbUjiCoba::onlyTrashed()->with(['deletedBy', 'konteks'])->latest('deleted_at')->get(),
             'user'            => User::onlyTrashed()->with('deletedBy')->latest('deleted_at')->get(),
             default           => collect(),
         };

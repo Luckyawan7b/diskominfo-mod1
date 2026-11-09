@@ -132,6 +132,13 @@
                         </svg>
                         Daftar Konteks MPR
                     </a>
+                    <a href="{{ route('konteks-mkb.index') }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->routeIs('konteks-mkb.*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        Daftar Konteks MKB
+                    </a>
                 @endif
             @endif
 
@@ -236,6 +243,72 @@
                 <a href="{{ route('mpr.perubahan.index', $mprKonteks) }}"
                    class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('mpr.perubahan.*') || request()->routeIs('mpr.analisis-risiko.*') || request()->routeIs('mpr.analisis-organisasi.*') || request()->routeIs('mpr.persetujuan.*') || request()->routeIs('mpr.perencanaan.*') || request()->routeIs('mpr.logbook.*') || request()->routeIs('mpr.evaluasi.*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
                     Daftar Perubahan (F1)
+                </a>
+            @endif
+
+            {{-- MKB Sidebar (ketika di dalam konteks MKB) --}}
+            @if(isset($mkbKonteks) && $mkbKonteks)
+                <div class="border-t border-sidebar-border my-2"></div>
+                <div class="mb-3">
+                    <div class="px-3 py-2 mx-1 rounded-lg bg-black/20 dark:bg-black/30 border border-white/10">
+                        <div class="text-sm font-semibold text-sidebar-text leading-tight">
+                            {{ $mkbKonteks->nama_instansi ?: ($mkbKonteks->layanan?->creator?->nama_dinas ?? 'Perangkat Daerah') }}
+                        </div>
+                        <div class="text-[11px] text-sidebar-muted mt-1">
+                            MKB (BCP/DRP) — Penilaian {{ $mkbKonteks->tahun_penilaian }}
+                        </div>
+                        <a href="{{ auth()->user()->isAdmin() ? route('admin.review.mkb.konteks', $mkbKonteks->layanan_id) : route('konteks-mkb.index') }}" class="inline-block mt-2 text-[10px] text-sidebar-muted hover:text-sidebar-text uppercase tracking-wider font-semibold transition-colors">
+                            &larr; Ganti Konteks
+                        </a>
+
+                        @if(isset($availableKonteks) && $availableKonteks->count() > 1)
+                            <div class="mt-2 pt-2 border-t border-sidebar-border" x-data="{ openMkb: false }">
+                                <button @click="openMkb = !openMkb" class="flex items-center justify-between w-full text-left text-xs text-sidebar-muted hover:text-sidebar-text transition-colors cursor-pointer">
+                                    <span>Context Switcher</span>
+                                    <svg :class="openMkb ? 'rotate-180' : ''" class="w-3 h-3 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                </button>
+                                <div x-show="openMkb" x-cloak class="mt-2 space-y-1">
+                                    @foreach($availableKonteks as $ak)
+                                        <a href="{{ route('konteks-mkb.form', $ak) }}" class="block px-2 py-1.5 rounded-md text-[11px] {{ $ak->id === $mkbKonteks->id ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-text' }}">
+                                            Pnl. {{ $ak->tahun_penilaian }}
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+
+                <p class="px-4 py-1 text-[10px] font-semibold text-sidebar-muted uppercase tracking-widest">Modul Keberlangsungan</p>
+
+                <a href="{{ route('konteks-mkb.form', $mkbKonteks) }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('konteks-mkb.form') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    Peta Alur MKB (Hub)
+                </a>
+
+                <a href="{{ route('mkb.penetapan-konteks.form', $mkbKonteks) }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('mkb.penetapan-konteks.*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    1. Penetapan Konteks (F1–F8)
+                </a>
+
+                <a href="{{ route('mkb.kritikalitas.form', $mkbKonteks) }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('mkb.kritikalitas.*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    2A. Kritikalitas Layanan (F9)
+                </a>
+
+                <a href="{{ route('mkb.dampak.index', $mkbKonteks) }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('mkb.dampak.*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    2B. Analisis Dampak (F10)
+                </a>
+
+                <a href="{{ route('mkb.strategi.form', $mkbKonteks) }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('mkb.strategi.*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    3. Strategi Pemulihan (F11)
+                </a>
+
+                <a href="{{ route('mkb.uji-coba.index', $mkbKonteks) }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('mkb.uji-coba.*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    4. Uji Coba & Evaluasi (F12–13)
                 </a>
             @endif
 

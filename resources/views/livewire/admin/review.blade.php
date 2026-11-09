@@ -66,6 +66,11 @@
                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-soft text-text hover:bg-border border border-border text-xs font-medium transition-colors">
                                     MPR
                                 </a>
+                                <a href="{{ route('admin.review.mkb.konteks', $item) }}"
+                                   id="review-mkb-{{ $item->id }}"
+                                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-soft text-text hover:bg-border border border-border text-xs font-medium transition-colors">
+                                    MKB
+                                </a>
                             </div>
                         </td>
                     </tr>

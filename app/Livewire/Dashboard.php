@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Livewire\Konteks\KonteksIndex;
 use App\Models\Layanan;
+use App\Models\MkbKonteks;
 use App\Models\MrKonteks;
 use App\Models\MpnKonteks;
 use App\Models\MprKonteks;
@@ -54,6 +55,15 @@ class Dashboard extends Component
         $this->redirect(route('konteks-mpr.index'), navigate: true);
     }
 
+    /**
+     * Dipanggil saat user klik kartu Manajemen Keberlangsungan.
+     */
+    public function openModulMKB(): void
+    {
+        session(['active_layanan_id' => $this->layanan->id]);
+        $this->redirect(route('konteks-mkb.index'), navigate: true);
+    }
+
     public function render()
     {
         $user    = auth()->user();
@@ -62,6 +72,7 @@ class Dashboard extends Component
         $mrKonteks = MrKonteks::where('layanan_id', $layanan->id)->first();
         $mpnKonteks = MpnKonteks::where('layanan_id', $layanan->id)->first();
         $mprKonteks = MprKonteks::where('layanan_id', $layanan->id)->first();
+        $mkbKonteks = MkbKonteks::where('layanan_id', $layanan->id)->first();
 
         $mrBadgeCount = 0; // Replace with actual logic for MR if needed
         $mpnBadgeCount = 0;
@@ -69,11 +80,11 @@ class Dashboard extends Component
 
         return view('livewire.dashboard', [
             'layanan'    => $layanan,
-            'modules'    => $this->getModules($layanan, $mrKonteks, $mpnKonteks, $mprKonteks, $mrBadgeCount, $mpnBadgeCount),
+            'modules'    => $this->getModules($layanan, $mrKonteks, $mpnKonteks, $mprKonteks, $mkbKonteks, $mrBadgeCount, $mpnBadgeCount),
         ]);
     }
 
-    private function getModules(Layanan $layanan, ?MrKonteks $mrKonteks, ?MpnKonteks $mpnKonteks, ?MprKonteks $mprKonteks, int $mrBadgeCount, int $mpnBadgeCount): array
+    private function getModules(Layanan $layanan, ?MrKonteks $mrKonteks, ?MpnKonteks $mpnKonteks, ?MprKonteks $mprKonteks, ?MkbKonteks $mkbKonteks, int $mrBadgeCount, int $mpnBadgeCount): array
     {
         $moduleTint = ['module-1', 'module-2', 'module-3', 'module-4', 'module-5'];
 
@@ -112,11 +123,12 @@ class Dashboard extends Component
             ],
             [
                 'name'        => 'Manajemen Keberlangsungan',
-                'description' => 'Jaminan kelangsungan layanan dan operasional',
+                'description' => 'Jaminan kelangsungan layanan dan operasional (BCP / DRP)',
                 'icon'        => 'arrow-path',
                 'route'       => null,
-                'active'      => false,
-                'filled'      => false,
+                'wireAction'  => 'openModulMKB',
+                'active'      => true,
+                'filled'      => (bool) $mkbKonteks,
                 'tint'        => $moduleTint[3],
             ],
             [
