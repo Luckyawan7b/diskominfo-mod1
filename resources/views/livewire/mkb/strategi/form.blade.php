@@ -1,20 +1,54 @@
 <div class="pb-16">
     {{-- Floating Toast Notification --}}
-    <div x-data="{ show: false, title: '', message: '' }"
-         x-on:notify.window="title = $event.detail.title || 'Berhasil'; message = $event.detail.message || ''; show = true; setTimeout(() => show = false, 3500)"
-         x-show="show"
-         x-transition
-         style="display: none;"
-         class="fixed bottom-6 right-6 z-50 max-w-sm bg-surface border border-emerald-200 dark:border-emerald-800/60 rounded-xl shadow-lg p-4 flex items-start gap-3">
-        <div class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+    <div
+        x-data="{
+            show: false,
+            title: 'Berhasil',
+            message: '',
+            timeout: null,
+            init() {
+                @if (session('notify'))
+                    this.notify(@js(session('notify')), 'Berhasil');
+                @elseif (session('success'))
+                    this.notify(@js(session('success')), 'Berhasil');
+                @endif
+            },
+            notify(msg, customTitle = 'Berhasil') {
+                this.message = msg || '';
+                this.title = customTitle || 'Berhasil';
+                this.show = true;
+                clearTimeout(this.timeout);
+                this.timeout = setTimeout(() => { this.show = false; }, 4000);
+            }
+        }"
+        x-on:notify.window="notify($event.detail.message, $event.detail.title || 'Berhasil')"
+        x-show="show"
+        x-cloak
+        x-transition:enter="transition ease-out duration-300 transform"
+        x-transition:enter-start="opacity-0 translate-y-3 sm:translate-y-0 sm:translate-x-4"
+        x-transition:enter-end="opacity-100 translate-y-0 sm:translate-x-0"
+        x-transition:leave="transition ease-in duration-200 transform"
+        x-transition:leave-start="opacity-100 translate-y-0 sm:translate-x-0"
+        x-transition:leave-end="opacity-0 translate-y-3 sm:translate-y-0 sm:translate-x-4"
+        style="display: none;"
+        role="status"
+        aria-live="polite"
+        class="fixed top-20 right-4 sm:right-6 z-50 max-w-sm w-full bg-surface border border-emerald-500/30 rounded-xl shadow-xl p-4 flex items-start gap-3 backdrop-blur-md"
+    >
+        <div class="w-8 h-8 rounded-full bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 flex items-center justify-center shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
             </svg>
         </div>
-        <div class="flex-1 min-w-0">
-            <p class="text-xs font-bold text-text-strong" x-text="title"></p>
-            <p class="text-xs text-muted mt-0.5 leading-relaxed" x-text="message"></p>
+        <div class="flex-1 min-w-0 pt-0.5">
+            <p class="text-sm font-semibold text-text-strong" x-text="title"></p>
+            <p class="text-xs text-muted mt-0.5 break-words leading-relaxed" x-text="message"></p>
         </div>
+        <button type="button" @click="show = false" class="text-muted hover:text-text p-1 rounded-md transition-colors shrink-0 cursor-pointer" title="Tutup">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
     </div>
 
     {{-- Top Navigation --}}
@@ -83,7 +117,7 @@
     @else
         <div class="space-y-6">
             @foreach ($cards as $index => $card)
-                <div wire:key="strat-card-{{ $card['dampak_id'] }}"
+                <div wire:key="strat-card-{{ $card['uid'] ?? $card['dampak_id'] }}"
                      class="bg-surface border border-border rounded-xl shadow-2xs overflow-hidden">
                     {{-- Header Kartu Strategi (Data dari Formulir 10) --}}
                     <div class="px-6 py-4 border-b border-border bg-surface-soft/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -111,7 +145,7 @@
                         </div>
 
                         @if ($isEditable)
-                            <div class="flex items-center gap-2 shrink-0">
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
                                 <button type="button"
                                         wire:click="copyFromSkenario({{ $index }})"
                                         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 transition cursor-pointer">
@@ -122,6 +156,13 @@
                                         class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition cursor-pointer">
                                     Simpan Kartu Ini
                                 </button>
+                                @if (!empty($card['strategi_id']) || filled($card['metode_pemulihan']) || filled($card['langkah_pemulihan']))
+                                    <button type="button"
+                                            wire:click="deleteStrategi({{ $index }})"
+                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer">
+                                        Hapus Strategi
+                                    </button>
+                                @endif
                             </div>
                         @endif
                     </div>

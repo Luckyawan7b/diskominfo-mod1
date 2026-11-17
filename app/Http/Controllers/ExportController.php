@@ -7,12 +7,14 @@ use App\Models\MkbKonteks;
 use App\Models\MpnKonteks;
 use App\Models\MprKonteks;
 use App\Models\MrKonteks;
+use App\Models\MrpKonteks;
 use App\Services\Export\Contracts\KonteksExcelExporter;
 use App\Services\Export\LayananBundleZipExporter;
 use App\Services\Export\MkbExcelExporter;
 use App\Services\Export\MpnExcelExporter;
 use App\Services\Export\MprExcelExporter;
 use App\Services\Export\MrExcelExporter;
+use App\Services\Export\MrpExcelExporter;
 use Illuminate\Http\Request;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -50,6 +52,14 @@ class ExportController extends Controller
     public function mkb(MkbKonteks $konteks): StreamedResponse
     {
         return $this->streamExporter(new MkbExcelExporter($konteks));
+    }
+
+    /**
+     * Export Kertas Kerja Modul 5: Manajemen Relasi Pengguna (MRP) (.xlsx)
+     */
+    public function mrp(MrpKonteks $konteks): StreamedResponse
+    {
+        return $this->streamExporter(new MrpExcelExporter($konteks));
     }
 
     /**

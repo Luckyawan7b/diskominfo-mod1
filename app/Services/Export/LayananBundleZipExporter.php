@@ -7,6 +7,7 @@ use App\Models\MkbKonteks;
 use App\Models\MpnKonteks;
 use App\Models\MprKonteks;
 use App\Models\MrKonteks;
+use App\Models\MrpKonteks;
 use App\Services\Export\Contracts\KonteksExcelExporter;
 use App\Services\Export\Support\ExportFilenameGenerator;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -88,6 +89,15 @@ class LayananBundleZipExporter
         foreach ($mkbList as $konteks) {
             $exporter = new MkbExcelExporter($konteks);
             $this->tambahkanKeZip($zip, $exporter, '04_'.$exporter->filename(), $tmpDir, $token);
+        }
+
+        // 05. Modul 5: Manajemen Relasi Pengguna (MRP)
+        $mrpList = MrpKonteks::where('layanan_id', $this->layanan->id)
+            ->orderBy('tahun_penilaian')
+            ->get();
+        foreach ($mrpList as $konteks) {
+            $exporter = new MrpExcelExporter($konteks);
+            $this->tambahkanKeZip($zip, $exporter, '05_'.$exporter->filename(), $tmpDir, $token);
         }
 
         $zip->close();

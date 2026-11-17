@@ -62,6 +62,11 @@ class Layanan extends Model
         return $this->hasOne(MkbKonteks::class, 'layanan_id');
     }
 
+    public function mrpKonteks()
+    {
+        return $this->hasOne(MrpKonteks::class, 'layanan_id');
+    }
+
     public function mrKonteksHistory()
     {
         return $this->hasMany(MrKonteks::class, 'layanan_id');
@@ -70,5 +75,10 @@ class Layanan extends Model
     public function mkbKonteksHistory()
     {
         return $this->hasMany(MkbKonteks::class, 'layanan_id');
+    }
+
+    public function mrpKonteksHistory()
+    {
+        return $this->hasMany(MrpKonteks::class, 'layanan_id');
     }
 }

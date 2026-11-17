@@ -139,6 +139,13 @@
                         </svg>
                         Daftar Konteks MKB
                     </a>
+                    <a href="{{ route('konteks-mrp.index') }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->routeIs('konteks-mrp.*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        Daftar Konteks MRP
+                    </a>
                 @endif
             @endif
 
@@ -309,6 +316,67 @@
                 <a href="{{ route('mkb.uji-coba.index', $mkbKonteks) }}"
                    class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('mkb.uji-coba.*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
                     4. Uji Coba & Evaluasi (F12–13)
+                </a>
+            @endif
+
+            {{-- MRP Sidebar (ketika di dalam konteks MRP) --}}
+            @if(isset($mrpKonteks) && $mrpKonteks)
+                <div class="border-t border-sidebar-border my-2"></div>
+                <div class="mb-3">
+                    <div class="px-3 py-2 mx-1 rounded-lg bg-black/20 dark:bg-black/30 border border-white/10">
+                        <div class="text-sm font-semibold text-sidebar-text leading-tight">
+                            {{ $mrpKonteks->layanan?->creator?->nama_dinas ?? 'Perangkat Daerah' }}
+                        </div>
+                        <div class="text-[11px] text-sidebar-muted mt-1">
+                            MRP — Penilaian {{ $mrpKonteks->tahun_penilaian }}
+                        </div>
+                        <a href="{{ auth()->user()->isAdmin() ? route('admin.review.mrp.konteks', $mrpKonteks->layanan_id) : route('konteks-mrp.index') }}" class="inline-block mt-2 text-[10px] text-sidebar-muted hover:text-sidebar-text uppercase tracking-wider font-semibold transition-colors">
+                            &larr; Ganti Konteks
+                        </a>
+
+                        @if(isset($availableKonteks) && $availableKonteks->count() > 1)
+                            <div class="mt-2 pt-2 border-t border-sidebar-border" x-data="{ openMrp: false }">
+                                <button @click="openMrp = !openMrp" class="flex items-center justify-between w-full text-left text-xs text-sidebar-muted hover:text-sidebar-text transition-colors cursor-pointer">
+                                    <span>Context Switcher</span>
+                                    <svg :class="openMrp ? 'rotate-180' : ''" class="w-3 h-3 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                </button>
+                                <div x-show="openMrp" x-cloak class="mt-2 space-y-1">
+                                    @foreach($availableKonteks as $ak)
+                                        <a href="{{ route('konteks-mrp.form', $ak) }}" class="block px-2 py-1.5 rounded-md text-[11px] {{ $ak->id === $mrpKonteks->id ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-text' }}">
+                                            Pnl. {{ $ak->tahun_penilaian }}
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+
+                <p class="px-4 py-1 text-[10px] font-semibold text-sidebar-muted uppercase tracking-widest">Modul Relasi Pengguna</p>
+
+                <a href="{{ route('konteks-mrp.form', $mrpKonteks) }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('konteks-mrp.form') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    Ringkasan MRP (Hub)
+                </a>
+
+                <a href="{{ route('mrp.permintaan.index', $mrpKonteks) }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('mrp.permintaan.*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    Form 2 — Permintaan Layanan
+                </a>
+
+                <a href="{{ route('mrp.kueri.index', $mrpKonteks) }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('mrp.kueri.*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    Form 3a — Kueri & Keluhan
+                </a>
+
+                <a href="{{ route('mrp.insiden.index', $mrpKonteks) }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('mrp.insiden.*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    Form 3b — Manajemen Insiden
+                </a>
+
+                <a href="{{ route('mrp.masalah.index', $mrpKonteks) }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('mrp.masalah.*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    Form 3c — Manajemen Masalah
                 </a>
             @endif
 

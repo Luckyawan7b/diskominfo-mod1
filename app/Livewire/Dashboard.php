@@ -8,6 +8,7 @@ use App\Models\MkbKonteks;
 use App\Models\MrKonteks;
 use App\Models\MpnKonteks;
 use App\Models\MprKonteks;
+use App\Models\MrpKonteks;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -64,6 +65,15 @@ class Dashboard extends Component
         $this->redirect(route('konteks-mkb.index'), navigate: true);
     }
 
+    /**
+     * Dipanggil saat user klik kartu Manajemen Relasi Pengguna.
+     */
+    public function openModulMRP(): void
+    {
+        session(['active_layanan_id' => $this->layanan->id]);
+        $this->redirect(route('konteks-mrp.index'), navigate: true);
+    }
+
     public function render()
     {
         $user    = auth()->user();
@@ -73,6 +83,7 @@ class Dashboard extends Component
         $mpnKonteks = MpnKonteks::where('layanan_id', $layanan->id)->first();
         $mprKonteks = MprKonteks::where('layanan_id', $layanan->id)->first();
         $mkbKonteks = MkbKonteks::where('layanan_id', $layanan->id)->first();
+        $mrpKonteks = MrpKonteks::where('layanan_id', $layanan->id)->first();
 
         $mrBadgeCount = 0; // Replace with actual logic for MR if needed
         $mpnBadgeCount = 0;
@@ -80,11 +91,11 @@ class Dashboard extends Component
 
         return view('livewire.dashboard', [
             'layanan'    => $layanan,
-            'modules'    => $this->getModules($layanan, $mrKonteks, $mpnKonteks, $mprKonteks, $mkbKonteks, $mrBadgeCount, $mpnBadgeCount),
+            'modules'    => $this->getModules($layanan, $mrKonteks, $mpnKonteks, $mprKonteks, $mkbKonteks, $mrpKonteks, $mrBadgeCount, $mpnBadgeCount),
         ]);
     }
 
-    private function getModules(Layanan $layanan, ?MrKonteks $mrKonteks, ?MpnKonteks $mpnKonteks, ?MprKonteks $mprKonteks, ?MkbKonteks $mkbKonteks, int $mrBadgeCount, int $mpnBadgeCount): array
+    private function getModules(Layanan $layanan, ?MrKonteks $mrKonteks, ?MpnKonteks $mpnKonteks, ?MprKonteks $mprKonteks, ?MkbKonteks $mkbKonteks, ?MrpKonteks $mrpKonteks, int $mrBadgeCount, int $mpnBadgeCount): array
     {
         $moduleTint = ['module-1', 'module-2', 'module-3', 'module-4', 'module-5'];
 
@@ -133,11 +144,12 @@ class Dashboard extends Component
             ],
             [
                 'name'        => 'Manajemen Relasi',
-                'description' => 'Pengelolaan hubungan dengan pemangku kepentingan',
+                'description' => 'Permintaan layanan, kueri, keluhan, insiden, dan manajemen masalah (MRP)',
                 'icon'        => 'users',
                 'route'       => null,
-                'active'      => false,
-                'filled'      => false,
+                'wireAction'  => 'openModulMRP',
+                'active'      => true,
+                'filled'      => (bool) $mrpKonteks,
                 'tint'        => $moduleTint[4],
             ],
         ];

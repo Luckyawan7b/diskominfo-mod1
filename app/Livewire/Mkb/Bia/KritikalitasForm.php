@@ -125,6 +125,25 @@ class KritikalitasForm extends Component
         $this->persistDraft();
     }
 
+    public function clearOption(int $kriteriaId): void
+    {
+        $this->ensureEditable();
+
+        if (! isset($this->answers[$kriteriaId])) {
+            return;
+        }
+
+        $this->answers[$kriteriaId]['pilihan'] = '';
+        $this->answers[$kriteriaId]['skor_pilihan'] = null;
+        $this->answers[$kriteriaId]['nilai_tertimbang'] = 0.0;
+        $this->answers[$kriteriaId]['keterangan'] = '';
+
+        $this->recalculate();
+        $this->persistDraft();
+
+        $this->dispatch('notify', message: 'Pilihan pada kriteria berhasil dihapus.', title: 'Berhasil Dihapus');
+    }
+
     public function updatedAnswers(): void
     {
         $user = auth()->user();

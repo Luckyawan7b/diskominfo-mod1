@@ -6,6 +6,7 @@ use App\Models\MkbAnalisisDampak;
 use App\Models\MkbKonteks;
 use App\Models\MkbStrategiPemulihan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -47,6 +48,7 @@ class StrategiPemulihanForm extends Component
             $strat = $d->strategiPemulihan;
 
             return [
+                'uid' => 'strat-'.$d->id.'-'.($strat?->id ?? 'new'),
                 'dampak_id' => $d->id,
                 'strategi_id' => $strat?->id,
                 'urutan' => $strat?->urutan ?? ($idx + 1),
@@ -227,6 +229,27 @@ class StrategiPemulihanForm extends Component
 
         $this->cards[$index]['strategi_id'] = $strategi->id;
         $this->dispatch('notify', message: 'Strategi pemulihan untuk Prioritas #'.$card['prioritas_pemulihan'].' berhasil disimpan.', title: 'Berhasil Disimpan');
+    }
+
+    public function deleteStrategi(int $index): void
+    {
+        $this->ensureEditable();
+        if (! isset($this->cards[$index])) {
+            return;
+        }
+
+        $card = $this->cards[$index];
+        MkbStrategiPemulihan::where('mkb_analisis_dampak_id', $card['dampak_id'])
+            ->whereHas('analisisDampak', fn ($q) => $q->where('mkb_konteks_id', $this->konteks->id))
+            ->delete();
+
+        $this->cards[$index]['strategi_id'] = null;
+        $this->cards[$index]['metode_pemulihan'] = '';
+        $this->cards[$index]['langkah_pemulihan'] = '';
+        $this->cards[$index]['uid'] = (string) Str::ulid();
+
+        $this->resetErrorBag();
+        $this->dispatch('notify', message: 'Strategi pemulihan untuk Prioritas #'.$card['prioritas_pemulihan'].' berhasil dihapus.', title: 'Berhasil Dihapus');
     }
 
     public function saveAll(): void

@@ -1,5 +1,5 @@
 -- =========================================================================
--- SCHEMA ERD DATA MODELER — GABUNGAN FULL DATABASE (MODUL 1 s/d 6: MKB)
+-- SCHEMA ERD DATA MODELER — GABUNGAN FULL DATABASE (MODUL 1 s/d 7: MRP)
 -- =========================================================================
 -- Daftar Modul:
 --   1. Master Data & Authentication (roles, users)
@@ -8,6 +8,7 @@
 --   4. Modul Transaksi Manajemen Pengetahuan / MPN (ref_*, mpn_*)
 --   5. Modul Manajemen Perubahan / MPR (ref_*, mpr_*)
 --   6. Modul Manajemen Keberlangsungan Bisnis / MKB - BCP/DRP (ref_kriteria_bia, mkb_*)
+--   7. Modul Manajemen Relasi Pengguna / MRP (mrp_*)
 -- =========================================================================
 
 -- =========================================================================
@@ -1286,4 +1287,214 @@ create table mkb_evaluasi (
     updated_at timestamp,
     constraint pk_mkb_evaluasi primary key (id),
     constraint fk_mkb_evaluasi_uji_coba foreign key (mkb_uji_coba_id) references mkb_uji_coba(id) on delete cascade
+);
+
+-- =========================================================================
+-- 7. modul manajemen relasi pengguna (mrp) — sprint 5
+-- =========================================================================
+
+-- ---- 7.1 konteks tahunan mrp per layanan ----
+
+create table mrp_konteks (
+    id number generated always as identity,
+    layanan_id number not null,
+    tahun_penilaian number(4,0) not null,
+    created_by number,
+    created_at timestamp default systimestamp,
+    updated_at timestamp,
+    deleted_at timestamp,
+    deleted_by number,
+    constraint pk_mrp_konteks primary key (id),
+    constraint uq_mrp_konteks_lay_tahun unique (layanan_id, tahun_penilaian),
+    constraint fk_mrp_konteks_layanan foreign key (layanan_id) references layanans(id) on delete cascade,
+    constraint fk_mrp_konteks_user foreign key (created_by) references users(id) on delete set null,
+    constraint fk_mrp_konteks_deleted_by foreign key (deleted_by) references users(id) on delete set null
+);
+
+-- ---- 7.2 formulir 2: permintaan layanan, tanggapan permintaan, & evaluasi sla ----
+
+create table mrp_permintaan_layanan (
+    id number generated always as identity,
+    mrp_konteks_id number not null,
+    -- bagian 1: permintaan layanan (pengajuan)
+    id_request varchar2(50 char) not null,
+    id_pengguna varchar2(100 char) not null,
+    waktu_masuk timestamp not null,
+    cakupan_layanan varchar2(255 char) not null,
+    email varchar2(191 char),
+    no_hp varchar2(50 char),
+    kanal_masuk varchar2(100 char) default 'Website' not null,
+    url_persyaratan varchar2(500 char),
+    -- bagian 2: tanggapan permintaan
+    status varchar2(50 char) default 'Diajukan' not null,
+    pic varchar2(191 char),
+    urgensi varchar2(20 char),
+    tindakan varchar2(4000 char),
+    waktu_update timestamp,
+    catatan varchar2(4000 char),
+    -- bagian 3: evaluasi (waktu respon & waktu penyelesaian)
+    sla_respon varchar2(100 char),
+    realisasi_respon varchar2(100 char),
+    pencapaian_respon varchar2(30 char),
+    sla_penyelesaian varchar2(100 char),
+    realisasi_penyelesaian varchar2(100 char),
+    pencapaian_penyelesaian varchar2(30 char),
+    -- audit trail & timestamps
+    created_by number,
+    updated_by number,
+    created_at timestamp default systimestamp,
+    updated_at timestamp,
+    deleted_at timestamp,
+    deleted_by number,
+    constraint pk_mrp_permintaan_layanan primary key (id),
+    constraint uq_mrp_permintaan_id_req unique (id_request),
+    constraint fk_mrp_permintaan_konteks foreign key (mrp_konteks_id) references mrp_konteks(id) on delete cascade,
+    constraint fk_mrp_permintaan_created_by foreign key (created_by) references users(id) on delete set null,
+    constraint fk_mrp_permintaan_updated_by foreign key (updated_by) references users(id) on delete set null,
+    constraint fk_mrp_permintaan_deleted_by foreign key (deleted_by) references users(id) on delete set null,
+    constraint chk_mrp_permintaan_status check (status in (
+        'Diajukan',
+        'Diterima',
+        'Diproses',
+        'Dikembalikan',
+        'Ditolak',
+        'Selesai',
+        'Ditutup'
+    )),
+    constraint chk_mrp_permintaan_urgensi check (urgensi in ('Rendah', 'Sedang', 'Tinggi')),
+    constraint chk_mrp_permintaan_cap_resp check (pencapaian_respon in ('Tercapai', 'Belum Tercapai')),
+    constraint chk_mrp_permintaan_cap_sele check (pencapaian_penyelesaian in ('Tercapai', 'Belum Tercapai'))
+);
+
+-- ---- 7.3 formulir 3c: manajemen masalah (dibuat sebelum insiden karena fk 1:n) ----
+
+create table mrp_masalah (
+    id number generated always as identity,
+    mrp_konteks_id number not null,
+    id_masalah varchar2(50 char) not null,
+    diagnosa_akar_masalah varchar2(4000 char) not null,
+    deskripsi_akar_masalah varchar2(4000 char) not null,
+    prioritas varchar2(20 char) not null,
+    solusi_sementara varchar2(4000 char),
+    solusi_permanen varchar2(4000 char),
+    target_waktu_selesai date,
+    status varchar2(50 char) default 'Teridentifikasi' not null,
+    apakah_memerlukan_perubahan number(1) default 0 not null,
+    deskripsi_perubahan varchar2(4000 char),
+    created_by number,
+    updated_by number,
+    created_at timestamp default systimestamp,
+    updated_at timestamp,
+    deleted_at timestamp,
+    deleted_by number,
+    constraint pk_mrp_masalah primary key (id),
+    constraint uq_mrp_masalah_id_prb unique (id_masalah),
+    constraint fk_mrp_masalah_konteks foreign key (mrp_konteks_id) references mrp_konteks(id) on delete cascade,
+    constraint fk_mrp_masalah_created_by foreign key (created_by) references users(id) on delete set null,
+    constraint fk_mrp_masalah_updated_by foreign key (updated_by) references users(id) on delete set null,
+    constraint fk_mrp_masalah_deleted_by foreign key (deleted_by) references users(id) on delete set null,
+    constraint chk_mrp_masalah_prioritas check (prioritas in ('Rendah', 'Sedang', 'Tinggi')),
+    constraint chk_mrp_masalah_status check (status in (
+        'Teridentifikasi',
+        'Dalam Analisis / Solusi Sementara',
+        'Selesai/Ditutup'
+    ))
+);
+
+-- ---- 7.4 formulir 3b: manajemen insiden (dibuat sebelum kueri karena fk 1:n) ----
+-- [CATATAN DATA MODELER]: mrp_masalah_id menggunakan ON DELETE SET NULL agar tidak terjadi
+-- diamond cascade path dengan mrp_konteks_id.
+
+create table mrp_insiden (
+    id number generated always as identity,
+    mrp_konteks_id number not null,
+    mrp_masalah_id number,
+    id_insiden varchar2(50 char) not null,
+    waktu_terdeteksi timestamp not null,
+    deskripsi_insiden varchar2(4000 char) not null,
+    prioritas varchar2(20 char) not null,
+    diagnosa_awal varchar2(4000 char),
+    eskalasi varchar2(255 char),
+    tindakan varchar2(4000 char),
+    target_waktu_selesai timestamp,
+    status varchar2(50 char) default 'Dilaporkan' not null,
+    waktu_selesai timestamp,
+    realisasi_penyelesaian varchar2(100 char),
+    apakah_berulang number(1) default 0 not null,
+    created_by number,
+    updated_by number,
+    created_at timestamp default systimestamp,
+    updated_at timestamp,
+    deleted_at timestamp,
+    deleted_by number,
+    constraint pk_mrp_insiden primary key (id),
+    constraint uq_mrp_insiden_id_inc unique (id_insiden),
+    constraint fk_mrp_insiden_konteks foreign key (mrp_konteks_id) references mrp_konteks(id) on delete cascade,
+    constraint fk_mrp_insiden_masalah foreign key (mrp_masalah_id) references mrp_masalah(id) on delete set null,
+    constraint fk_mrp_insiden_created_by foreign key (created_by) references users(id) on delete set null,
+    constraint fk_mrp_insiden_updated_by foreign key (updated_by) references users(id) on delete set null,
+    constraint fk_mrp_insiden_deleted_by foreign key (deleted_by) references users(id) on delete set null,
+    constraint chk_mrp_insiden_prioritas check (prioritas in ('Rendah', 'Sedang', 'Tinggi')),
+    constraint chk_mrp_insiden_status check (status in (
+        'Dilaporkan',
+        'Dalam Penanganan',
+        'Selesai'
+    ))
+);
+
+-- ---- 7.5 formulir 3a: kueri (pertanyaan, pelaporan, masukan, dan keluhan) & tanggapan ----
+-- [CATATAN DATA MODELER]: mrp_insiden_id menggunakan ON DELETE SET NULL agar tidak terjadi
+-- diamond cascade path dengan mrp_konteks_id.
+
+create table mrp_kueri (
+    id number generated always as identity,
+    mrp_konteks_id number not null,
+    mrp_insiden_id number,
+    -- bagian 1: kueri (pengajuan)
+    id_kueri varchar2(50 char) not null,
+    waktu_masuk timestamp not null,
+    cakupan_layanan varchar2(255 char) not null,
+    id_pengguna varchar2(100 char) not null,
+    email varchar2(191 char),
+    no_hp varchar2(50 char),
+    kanal_masuk varchar2(100 char) default 'Website' not null,
+    judul varchar2(255 char) not null,
+    jenis varchar2(30 char) not null,
+    deskripsi varchar2(4000 char) not null,
+    bukti_tambahan varchar2(255 char),
+    url_bukti varchar2(500 char),
+    urgensi varchar2(20 char),
+    status varchar2(50 char) default 'Diajukan' not null,
+    -- bagian 2: tanggapan kueri
+    pic varchar2(191 char),
+    respon varchar2(4000 char),
+    waktu_update timestamp,
+    waktu_selesai timestamp,
+    realisasi_penyelesaian varchar2(100 char),
+    apakah_insiden number(1) default 0 not null,
+    -- audit trail & timestamps
+    created_by number,
+    updated_by number,
+    created_at timestamp default systimestamp,
+    updated_at timestamp,
+    deleted_at timestamp,
+    deleted_by number,
+    constraint pk_mrp_kueri primary key (id),
+    constraint uq_mrp_kueri_id_q unique (id_kueri),
+    constraint fk_mrp_kueri_konteks foreign key (mrp_konteks_id) references mrp_konteks(id) on delete cascade,
+    constraint fk_mrp_kueri_insiden foreign key (mrp_insiden_id) references mrp_insiden(id) on delete set null,
+    constraint fk_mrp_kueri_created_by foreign key (created_by) references users(id) on delete set null,
+    constraint fk_mrp_kueri_updated_by foreign key (updated_by) references users(id) on delete set null,
+    constraint fk_mrp_kueri_deleted_by foreign key (deleted_by) references users(id) on delete set null,
+    constraint chk_mrp_kueri_jenis check (jenis in ('Pertanyaan', 'Keluhan', 'Pelaporan', 'Masukan')),
+    constraint chk_mrp_kueri_urgensi check (urgensi in ('Rendah', 'Sedang', 'Tinggi')),
+    constraint chk_mrp_kueri_status check (status in (
+        'Diajukan',
+        'Diterima',
+        'Diproses',
+        'Dikembalikan',
+        'Ditolak',
+        'Selesai',
+        'Ditutup'
+    ))
 );

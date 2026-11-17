@@ -8,6 +8,7 @@ use App\Models\MkbStrategiPemulihan;
 use App\Models\MkbUjiCoba;
 use App\Models\MkbUjiCobaLangkah;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -81,6 +82,7 @@ class UjiCobaForm extends Component
             ->get()
             ->map(fn (MkbUjiCobaLangkah $l) => [
                 'id' => $l->id,
+                'uid' => 'langkah-'.$l->id,
                 'tujuan_langkah' => $l->tujuan_langkah,
                 'waktu_target' => $l->waktu_target ?? '',
                 'aktivitas' => $l->aktivitas,
@@ -95,6 +97,7 @@ class UjiCobaForm extends Component
             ->get()
             ->map(fn (MkbEvaluasi $e) => [
                 'id' => $e->id,
+                'uid' => 'eval-'.$e->id,
                 'hasil_uji_ringkasan' => $e->hasil_uji_ringkasan,
                 'pembelajaran' => $e->pembelajaran,
                 'kendala_hambatan' => $e->kendala_hambatan ?? '',
@@ -216,6 +219,7 @@ class UjiCobaForm extends Component
         $this->ensureEditable();
         $this->langkahRows[] = [
             'id' => null,
+            'uid' => (string) Str::ulid(),
             'tujuan_langkah' => '',
             'waktu_target' => '',
             'aktivitas' => '',
@@ -233,8 +237,25 @@ class UjiCobaForm extends Component
         if (! isset($this->langkahRows[$index])) {
             return;
         }
+        $row = $this->langkahRows[$index];
+        if (! empty($row['id']) && $this->ujiCoba?->exists) {
+            MkbUjiCobaLangkah::where('mkb_uji_coba_id', $this->ujiCoba->id)
+                ->where('id', $row['id'])
+                ->delete();
+        }
         unset($this->langkahRows[$index]);
         $this->langkahRows = array_values($this->langkahRows);
+        if ($this->ujiCoba?->exists) {
+            foreach ($this->langkahRows as $idx => $r) {
+                if (! empty($r['id'])) {
+                    MkbUjiCobaLangkah::where('mkb_uji_coba_id', $this->ujiCoba->id)
+                        ->where('id', $r['id'])
+                        ->update(['urutan' => $idx + 1]);
+                }
+            }
+        }
+        $this->resetErrorBag();
+        $this->dispatch('notify', message: 'Langkah tahapan uji coba berhasil dihapus.', title: 'Berhasil Dihapus');
     }
 
     public function loadStandardLangkah(): void
@@ -247,9 +268,9 @@ class UjiCobaForm extends Component
                     'mkb_uji_coba_id' => $this->ujiCoba->id,
                     'urutan' => count($this->langkahRows) + 1,
                 ]));
-                $this->langkahRows[] = array_merge(['id' => $model->id], $tpl);
+                $this->langkahRows[] = array_merge(['id' => $model->id, 'uid' => 'langkah-'.$model->id], $tpl);
             } else {
-                $this->langkahRows[] = array_merge(['id' => null], $tpl);
+                $this->langkahRows[] = array_merge(['id' => null, 'uid' => (string) Str::ulid()], $tpl);
             }
         }
         $this->dispatch('notify', message: '5 tahapan uji coba standar berhasil dimuat.', title: 'Tahapan Dimuat');
@@ -260,6 +281,7 @@ class UjiCobaForm extends Component
         $this->ensureEditable();
         $this->evaluasiRows[] = [
             'id' => null,
+            'uid' => (string) Str::ulid(),
             'hasil_uji_ringkasan' => '',
             'pembelajaran' => '',
             'kendala_hambatan' => '',
@@ -278,8 +300,25 @@ class UjiCobaForm extends Component
         if (! isset($this->evaluasiRows[$index])) {
             return;
         }
+        $row = $this->evaluasiRows[$index];
+        if (! empty($row['id']) && $this->ujiCoba?->exists) {
+            MkbEvaluasi::where('mkb_uji_coba_id', $this->ujiCoba->id)
+                ->where('id', $row['id'])
+                ->delete();
+        }
         unset($this->evaluasiRows[$index]);
         $this->evaluasiRows = array_values($this->evaluasiRows);
+        if ($this->ujiCoba?->exists) {
+            foreach ($this->evaluasiRows as $idx => $r) {
+                if (! empty($r['id'])) {
+                    MkbEvaluasi::where('mkb_uji_coba_id', $this->ujiCoba->id)
+                        ->where('id', $r['id'])
+                        ->update(['urutan' => $idx + 1]);
+                }
+            }
+        }
+        $this->resetErrorBag();
+        $this->dispatch('notify', message: 'Catatan evaluasi & pembelajaran berhasil dihapus.', title: 'Berhasil Dihapus');
     }
 
     public function loadSampleEvaluasi(): void
@@ -310,9 +349,9 @@ class UjiCobaForm extends Component
                 'urutan' => count($this->evaluasiRows) + 1,
                 'kode_referensi_uji' => trim($this->kode_referensi) ?: ($this->ujiCoba->kode_referensi ?? 'UCB-01'),
             ]));
-            $this->evaluasiRows[] = array_merge(['id' => $model->id], $tpl);
+            $this->evaluasiRows[] = array_merge(['id' => $model->id, 'uid' => 'eval-'.$model->id], $tpl);
         } else {
-            $this->evaluasiRows[] = array_merge(['id' => null], $tpl);
+            $this->evaluasiRows[] = array_merge(['id' => null, 'uid' => (string) Str::ulid()], $tpl);
         }
 
         $this->dispatch('notify', message: 'Kerangka Evaluasi & Pembelajaran (Formulir 13) berhasil dimuat.', title: 'Template Evaluasi Dimuat');
@@ -361,10 +400,18 @@ class UjiCobaForm extends Component
 
         $wasCreating = ! ($this->ujiCoba && $this->ujiCoba->exists);
 
-        DB::transaction(function () {
+        $validStrategiId = null;
+        if ($this->mkb_strategi_pemulihan_id) {
+            $validStrategiId = MkbStrategiPemulihan::whereHas(
+                'analisisDampak',
+                fn ($q) => $q->where('mkb_konteks_id', $this->konteks->id)
+            )->whereKey($this->mkb_strategi_pemulihan_id)->value('id');
+        }
+
+        DB::transaction(function () use ($validStrategiId) {
             $headerPayload = [
                 'mkb_konteks_id' => $this->konteks->id,
-                'mkb_strategi_pemulihan_id' => $this->mkb_strategi_pemulihan_id ?: null,
+                'mkb_strategi_pemulihan_id' => $validStrategiId,
                 'kode_referensi' => trim($this->kode_referensi),
                 'judul_skenario' => trim($this->judul_skenario),
                 'daftar_insiden' => trim($this->daftar_insiden),
@@ -448,12 +495,26 @@ class UjiCobaForm extends Component
         });
 
         if ($wasCreating) {
+            session()->flash('notify', 'Formulir 12 (Uji Coba) & Formulir 13 (Evaluasi Pembelajaran) berhasil dibuat.');
             $this->redirect(route('mkb.uji-coba.form', [$this->konteks, $this->ujiCoba]), navigate: false);
 
             return;
         }
 
         $this->dispatch('notify', message: 'Formulir 12 (Uji Coba) & Formulir 13 (Evaluasi Pembelajaran) berhasil disimpan.', title: 'Berhasil Disimpan');
+    }
+
+    public function deleteUjiCoba(): void
+    {
+        $this->ensureEditable();
+        if (! $this->ujiCoba || ! $this->ujiCoba->exists) {
+            return;
+        }
+
+        $this->ujiCoba->delete();
+        session()->flash('notify', 'Skenario uji coba berhasil dihapus.');
+
+        $this->redirect(route('mkb.uji-coba.index', $this->konteks), navigate: false);
     }
 
     public function render()

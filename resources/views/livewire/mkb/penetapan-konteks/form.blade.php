@@ -1,21 +1,50 @@
 <div class="pb-16">
     {{-- Floating Toast Notification --}}
-    <div x-data="{ show: false, title: '', message: '' }"
-         x-on:notify.window="title = $event.detail.title || 'Berhasil'; message = $event.detail.message || ''; show = true; setTimeout(() => show = false, 3500)"
-         x-show="show"
-         x-transition
-         style="display: none;"
-         class="fixed bottom-6 right-6 z-50 max-w-sm bg-surface border border-emerald-200 dark:border-emerald-800/60 rounded-xl shadow-lg p-4 flex items-start gap-3">
-        <div class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+    <div
+        x-data="{
+            show: false,
+            title: 'Berhasil',
+            message: '',
+            timeout: null,
+            init() {
+                @if (session('notify'))
+                    this.notify(@js(session('notify')), 'Berhasil');
+                @elseif (session('success'))
+                    this.notify(@js(session('success')), 'Berhasil');
+                @endif
+            },
+            notify(msg, customTitle = 'Berhasil') {
+                this.message = msg || '';
+                this.title = customTitle || 'Berhasil';
+                this.show = true;
+                clearTimeout(this.timeout);
+                this.timeout = setTimeout(() => { this.show = false; }, 4000);
+            }
+        }"
+        x-on:notify.window="notify($event.detail.message, $event.detail.title || 'Berhasil')"
+        x-show="show"
+        x-cloak
+        x-transition:enter="transition ease-out duration-300 transform"
+        x-transition:enter-start="opacity-0 translate-y-3 sm:translate-y-0 sm:translate-x-4"
+        x-transition:enter-end="opacity-100 translate-y-0 sm:translate-x-0"
+        x-transition:leave="transition ease-in duration-200 transform"
+        x-transition:leave-start="opacity-100 translate-y-0 sm:translate-x-0"
+        x-transition:leave-end="opacity-0 translate-y-3 sm:translate-y-0 sm:translate-x-4"
+        style="display: none;"
+        role="status"
+        aria-live="polite"
+        class="fixed top-20 right-4 sm:right-6 z-50 max-w-sm w-full bg-surface border border-emerald-500/30 rounded-xl shadow-xl p-4 flex items-start gap-3 backdrop-blur-md"
+    >
+        <div class="w-8 h-8 rounded-full bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 flex items-center justify-center shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
             </svg>
         </div>
-        <div class="flex-1 min-w-0">
-            <p class="text-xs font-bold text-text-strong" x-text="title"></p>
-            <p class="text-xs text-muted mt-0.5 leading-relaxed" x-text="message"></p>
+        <div class="flex-1 min-w-0 pt-0.5">
+            <p class="text-sm font-semibold text-text-strong" x-text="title"></p>
+            <p class="text-xs text-muted mt-0.5 break-words leading-relaxed" x-text="message"></p>
         </div>
-        <button @click="show = false" class="text-muted hover:text-text-strong">
+        <button type="button" @click="show = false" class="text-muted hover:text-text p-1 rounded-md transition-colors shrink-0 cursor-pointer" title="Tutup">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -447,7 +476,7 @@
                     @else
                         <div class="space-y-4">
                             @foreach ($currentRows as $index => $row)
-                                <div wire:key="tim-{{ $activeTimSubTab }}-{{ $index }}"
+                                <div wire:key="tim-{{ $activeTimSubTab }}-{{ $row['uid'] ?? ($row['id'] ?? $index) }}"
                                      class="p-4 rounded-xl border border-border bg-surface-soft/30 space-y-3">
                                     <div class="flex items-center justify-between">
                                         <span class="inline-flex items-center gap-1.5 text-xs font-bold text-text-strong">
@@ -614,7 +643,7 @@
                     @else
                         <div class="space-y-4">
                             @foreach ($komunikasiBlocks as $idx => $kom)
-                                <div wire:key="kom-{{ $idx }}" class="p-4 rounded-xl border border-border bg-surface-soft/30 space-y-3">
+                                <div wire:key="kom-{{ $kom['uid'] ?? ($kom['id'] ?? $idx) }}" class="p-4 rounded-xl border border-border bg-surface-soft/30 space-y-3">
                                     <div class="flex items-center justify-between">
                                         <span class="text-xs font-bold text-text-strong">Alur Komunikasi #{{ $idx + 1 }}</span>
                                         @if ($isEditable)
@@ -758,7 +787,7 @@
                     @else
                         <div class="space-y-3">
                             @foreach ($kontakBlocks as $idx => $kon)
-                                <div wire:key="kontak-{{ $idx }}" class="p-4 rounded-xl border border-border bg-surface-soft/30">
+                                <div wire:key="kontak-{{ $kon['uid'] ?? ($kon['id'] ?? $idx) }}" class="p-4 rounded-xl border border-border bg-surface-soft/30">
                                     <div class="grid grid-cols-1 md:grid-cols-7 gap-3 items-start">
                                         <div>
                                             <label class="block text-[11px] font-semibold text-text-strong mb-1">Jenis</label>
@@ -921,7 +950,7 @@
                         @else
                             <div class="space-y-3">
                                 @foreach ($aksesTikBlocks as $idx => $akses)
-                                    <div wire:key="akses-{{ $idx }}" class="p-4 rounded-xl border border-border bg-surface-soft/30 grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+                                    <div wire:key="akses-{{ $akses['uid'] ?? ($akses['id'] ?? $idx) }}" class="p-4 rounded-xl border border-border bg-surface-soft/30 grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
                                         <div class="md:col-span-4">
                                             <label class="block text-[11px] font-semibold text-text-strong mb-1">Nama Sistem TIK <span class="text-rose-500">*</span></label>
                                             <input type="text"
@@ -1010,7 +1039,7 @@
                         @else
                             <div class="space-y-3">
                                 @foreach ($sdRows as $idx => $sd)
-                                    <div wire:key="sd-{{ $activeSdSubTab }}-{{ $idx }}" class="p-4 rounded-xl border border-border bg-surface-soft/30 grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+                                    <div wire:key="sd-{{ $activeSdSubTab }}-{{ $sd['uid'] ?? ($sd['id'] ?? $idx) }}" class="p-4 rounded-xl border border-border bg-surface-soft/30 grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
                                         <div class="md:col-span-3">
                                             <label class="block text-[11px] font-semibold text-text-strong mb-1">Nama Sumber Daya <span class="text-rose-500">*</span></label>
                                             <input type="text"

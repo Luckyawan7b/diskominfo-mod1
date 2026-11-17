@@ -19,6 +19,11 @@ use App\Models\MprPerubahan;
 use App\Models\MrKonteks;
 use App\Models\MrLampiran;
 use App\Models\MrPemantauanRisiko;
+use App\Models\MrpInsiden;
+use App\Models\MrpKonteks;
+use App\Models\MrpKueri;
+use App\Models\MrpMasalah;
+use App\Models\MrpPermintaanLayanan;
 use App\Models\MrRisiko;
 
 class LayananRingkasanData
@@ -55,7 +60,7 @@ class LayananRingkasanData
         $mpn = $this->hitungMpn($layanan->id, $denganTerhapus);
         $mpr = $this->hitungMpr($layanan->id, $denganTerhapus);
         $mk = $this->hitungMkb($layanan->id, $denganTerhapus);
-        $mrl = ['konteks' => 0];
+        $mrl = $this->hitungMrp($layanan->id, $denganTerhapus);
 
         $totalMr = array_sum($mr);
         $totalMpn = array_sum($mpn);
@@ -122,14 +127,18 @@ class LayananRingkasanData
                 ],
             ],
             'mrl' => [
-                'kode' => 'MRL',
-                'nama' => 'Manajemen Relasi',
-                'aktif' => false,
+                'kode' => 'MRP',
+                'nama' => 'Manajemen Relasi Pengguna',
+                'aktif' => true,
                 'terisi' => $totalMrl > 0,
                 'total' => $totalMrl,
                 'rincian' => $mrl,
                 'label_rincian' => [
-                    'konteks' => 'Konteks Relasi',
+                    'konteks' => 'Konteks Relasi Pengguna',
+                    'permintaan_layanan' => 'Permintaan Layanan (Form 2)',
+                    'kueri' => 'Kueri & Keluhan (Form 3a)',
+                    'insiden' => 'Manajemen Insiden (Form 3b)',
+                    'masalah' => 'Manajemen Masalah (Form 3c)',
                 ],
             ],
         ];
@@ -322,6 +331,38 @@ class LayananRingkasanData
             'analisis_dampak' => $dampakIds->count(),
             'strategi' => $jumlahStrategi,
             'uji_coba' => $jumlahUjiCoba,
+        ];
+    }
+
+    /**
+     * @return array{konteks: int, permintaan_layanan: int, kueri: int, insiden: int, masalah: int}
+     */
+    private function hitungMrp(int $layananId, bool $denganTerhapus): array
+    {
+        $konteksQuery = $denganTerhapus ? MrpKonteks::withTrashed() : MrpKonteks::query();
+        $konteksIds = $konteksQuery->where('layanan_id', $layananId)->pluck('id');
+
+        if ($konteksIds->isEmpty()) {
+            return [
+                'konteks' => 0,
+                'permintaan_layanan' => 0,
+                'kueri' => 0,
+                'insiden' => 0,
+                'masalah' => 0,
+            ];
+        }
+
+        $permintaanQuery = $denganTerhapus ? MrpPermintaanLayanan::withTrashed() : MrpPermintaanLayanan::query();
+        $kueriQuery = $denganTerhapus ? MrpKueri::withTrashed() : MrpKueri::query();
+        $insidenQuery = $denganTerhapus ? MrpInsiden::withTrashed() : MrpInsiden::query();
+        $masalahQuery = $denganTerhapus ? MrpMasalah::withTrashed() : MrpMasalah::query();
+
+        return [
+            'konteks' => $konteksIds->count(),
+            'permintaan_layanan' => $permintaanQuery->whereIn('mrp_konteks_id', $konteksIds)->count(),
+            'kueri' => $kueriQuery->whereIn('mrp_konteks_id', $konteksIds)->count(),
+            'insiden' => $insidenQuery->whereIn('mrp_konteks_id', $konteksIds)->count(),
+            'masalah' => $masalahQuery->whereIn('mrp_konteks_id', $konteksIds)->count(),
         ];
     }
 }

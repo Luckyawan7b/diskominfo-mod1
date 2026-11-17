@@ -71,6 +71,11 @@
                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-soft text-text hover:bg-border border border-border text-xs font-medium transition-colors">
                                     MKB
                                 </a>
+                                <a href="{{ route('admin.review.mrp.konteks', $item) }}"
+                                   id="review-mrp-{{ $item->id }}"
+                                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-soft text-text hover:bg-border border border-border text-xs font-medium transition-colors">
+                                    MRP
+                                </a>
                                 <a href="{{ route('export.layanan.bundle', $item) }}"
                                    id="export-bundle-admin-{{ $item->id }}"
                                    title="Unduh Bundel Dokumen Seluruh Modul (.zip)"

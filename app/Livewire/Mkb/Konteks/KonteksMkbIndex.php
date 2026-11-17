@@ -243,7 +243,9 @@ class KonteksMkbIndex extends Component
             ->findOrFail($id);
 
         $konteks->delete();
-        session()->flash('success', 'Dokumen Konteks MKB berhasil dipindahkan ke Tempat Sampah.');
+        $pesan = 'Dokumen Konteks MKB berhasil dipindahkan ke Tempat Sampah.';
+        session()->flash('success', $pesan);
+        $this->dispatch('notify', message: $pesan, title: 'Berhasil Dihapus');
     }
 
     public function render()

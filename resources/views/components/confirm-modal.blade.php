@@ -13,8 +13,8 @@
         type: 'danger',
         loading: false,
         open(detail) {
-            this.wireId      = detail.wireId;
-            this.action      = detail.action;
+            this.wireId      = detail.wireId ?? null;
+            this.action      = detail.action ?? detail.method ?? null;
             this.params      = detail.params ?? [];
             this.title       = detail.title ?? 'Konfirmasi';
             this.message     = detail.message ?? '';

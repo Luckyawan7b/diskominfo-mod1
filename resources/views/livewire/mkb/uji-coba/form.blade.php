@@ -1,11 +1,35 @@
 <div class="pb-16">
     {{-- Floating Toast Notification --}}
-    <div x-data="{ show: false, title: '', message: '' }"
-         x-on:notify.window="title = $event.detail.title || 'Berhasil'; message = $event.detail.message || ''; show = true; setTimeout(() => show = false, 3500)"
+    <div x-data="{
+            show: false,
+            title: '',
+            message: '',
+            timeout: null,
+            trigger(detail) {
+                this.title = detail?.title || 'Berhasil';
+                this.message = detail?.message || (typeof detail === 'string' ? detail : '');
+                if (!this.message) return;
+                this.show = true;
+                clearTimeout(this.timeout);
+                this.timeout = setTimeout(() => { this.show = false; }, 3500);
+            },
+            init() {
+                const flashed = @js(session('notify') ?? session('success'));
+                if (flashed) {
+                    this.trigger(typeof flashed === 'object' ? flashed : { title: 'Berhasil', message: flashed });
+                }
+            }
+         }"
+         x-on:notify.window="trigger($event.detail)"
          x-show="show"
-         x-transition
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0 translate-y-2"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100 translate-y-0"
+         x-transition:leave-end="opacity-0 translate-y-2"
          style="display: none;"
-         class="fixed bottom-6 right-6 z-50 max-w-sm bg-surface border border-emerald-200 dark:border-emerald-800/60 rounded-xl shadow-lg p-4 flex items-start gap-3">
+         class="fixed top-20 right-4 sm:right-6 z-50 max-w-sm w-full bg-surface border border-emerald-200 dark:border-emerald-800/60 rounded-xl shadow-xl p-4 flex items-start gap-3">
         <div class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
@@ -15,6 +39,11 @@
             <p class="text-xs font-bold text-text-strong" x-text="title"></p>
             <p class="text-xs text-muted mt-0.5 leading-relaxed" x-text="message"></p>
         </div>
+        <button type="button" @click="show = false" class="text-muted hover:text-text-strong p-0.5 rounded-md transition cursor-pointer shrink-0" aria-label="Tutup notifikasi">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
     </div>
 
     {{-- Top Navigation --}}
@@ -218,13 +247,16 @@
                 @else
                     <div class="space-y-4">
                         @foreach ($langkahRows as $idx => $step)
-                            <div wire:key="langkah-{{ $idx }}" class="p-4 rounded-xl border border-border bg-surface-soft/30 space-y-3">
+                            <div wire:key="langkah-{{ $step['uid'] ?? ($step['id'] ?? $idx) }}" class="p-4 rounded-xl border border-border bg-surface-soft/30 space-y-3">
                                 <div class="flex items-center justify-between">
                                     <span class="text-xs font-bold text-text-strong">Langkah Uji Coba #{{ $idx + 1 }}</span>
                                     @if ($isEditable)
                                         <button type="button"
                                                 wire:click="removeLangkahRow({{ $idx }})"
-                                                class="text-xs text-rose-600 hover:text-rose-700 font-medium cursor-pointer">
+                                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-semibold transition cursor-pointer">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                            </svg>
                                             Hapus Langkah
                                         </button>
                                     @endif
@@ -355,7 +387,7 @@
                 @else
                     <div class="space-y-4">
                         @foreach ($evaluasiRows as $idx => $eval)
-                            <div wire:key="eval-{{ $idx }}" class="p-4 rounded-xl border border-border bg-surface-soft/30 space-y-3">
+                            <div wire:key="eval-{{ $eval['uid'] ?? ($eval['id'] ?? $idx) }}" class="p-4 rounded-xl border border-border bg-surface-soft/30 space-y-3">
                                 <div class="flex items-center justify-between">
                                     <span class="text-xs font-bold text-text-strong">
                                         Evaluasi #{{ $idx + 1 }} • Kode Referensi: <span class="text-accent">{{ $kode_referensi }}</span>
@@ -363,7 +395,10 @@
                                     @if ($isEditable)
                                         <button type="button"
                                                 wire:click="removeEvaluasiRow({{ $idx }})"
-                                                class="text-xs text-rose-600 hover:text-rose-700 font-medium cursor-pointer">
+                                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-semibold transition cursor-pointer">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                            </svg>
                                             Hapus Evaluasi
                                         </button>
                                     @endif
@@ -454,7 +489,27 @@
         </div>
 
         @if ($isEditable)
-            <div class="flex items-center justify-end gap-3">
+            <div class="flex items-center justify-between gap-3">
+                <div>
+                    @if ($ujiCoba?->exists)
+                        <button type="button"
+                                @click="$dispatch('confirm-action', {
+                                    title: 'Hapus Skenario Uji Coba?',
+                                    message: 'Skenario uji coba beserta seluruh langkah (Formulir 12) dan evaluasi pembelajarannya (Formulir 13) akan dihapus.',
+                                    confirmText: 'Ya, Hapus',
+                                    type: 'danger',
+                                    wireId: $wire.id,
+                                    action: 'deleteUjiCoba',
+                                    params: []
+                                })"
+                                class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                            Hapus Skenario Uji Coba
+                        </button>
+                    @endif
+                </div>
                 <button type="submit"
                         class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white shadow-xs transition cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -465,4 +520,6 @@
             </div>
         @endif
     </form>
+
+    <x-confirm-modal />
 </div>

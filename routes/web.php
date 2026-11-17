@@ -43,6 +43,16 @@ use App\Livewire\Mpr\Persetujuan\PersetujuanForm;
 use App\Livewire\Mpr\Perubahan\PerubahanForm;
 use App\Livewire\Mpr\Perubahan\PerubahanHub;
 use App\Livewire\Mpr\Perubahan\PerubahanIndex;
+use App\Livewire\Mrp\Insiden\InsidenForm;
+use App\Livewire\Mrp\Insiden\InsidenIndex;
+use App\Livewire\Mrp\Konteks\KonteksMrpHub;
+use App\Livewire\Mrp\Konteks\KonteksMrpIndex;
+use App\Livewire\Mrp\Kueri\KueriForm;
+use App\Livewire\Mrp\Kueri\KueriIndex;
+use App\Livewire\Mrp\Masalah\MasalahForm;
+use App\Livewire\Mrp\Masalah\MasalahIndex;
+use App\Livewire\Mrp\PermintaanLayanan\PermintaanLayananForm;
+use App\Livewire\Mrp\PermintaanLayanan\PermintaanLayananIndex;
 use App\Livewire\Pemantauan\PemantauanForm;
 use App\Livewire\Risiko\PetaRisiko;
 use App\Livewire\Risiko\RisikoForm;
@@ -87,6 +97,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/mkb/{konteks}', [ExportController::class, 'mkb'])
             ->middleware('konteks.access:App\Models\MkbKonteks')
             ->name('mkb');
+
+        Route::get('/mrp/{konteks}', [ExportController::class, 'mrp'])
+            ->middleware('konteks.access:App\Models\MrpKonteks')
+            ->name('mrp');
     });
 
     Route::middleware('has.layanan')->group(function () {
@@ -177,6 +191,33 @@ Route::middleware('auth')->group(function () {
                     Route::get('/uji-coba/{ujiCoba}', UjiCobaForm::class)->name('mkb.uji-coba.form');
                 });
         });
+
+        // Modul Manajemen Relasi Pengguna (MRP)
+        Route::prefix('manajemen-relasi')->group(function () {
+            Route::get('/', KonteksMrpIndex::class)->name('konteks-mrp.index');
+
+            Route::prefix('konteks/{konteks}')
+                ->middleware('konteks.access:App\Models\MrpKonteks')
+                ->group(function () {
+                    Route::get('/', KonteksMrpHub::class)->name('konteks-mrp.form');
+
+                    Route::get('/permintaan-layanan', PermintaanLayananIndex::class)->name('mrp.permintaan.index');
+                    Route::get('/permintaan-layanan/baru', PermintaanLayananForm::class)->name('mrp.permintaan.create');
+                    Route::get('/permintaan-layanan/{permintaan}', PermintaanLayananForm::class)->name('mrp.permintaan.form');
+
+                    Route::get('/kueri', KueriIndex::class)->name('mrp.kueri.index');
+                    Route::get('/kueri/baru', KueriForm::class)->name('mrp.kueri.create');
+                    Route::get('/kueri/{kueri}', KueriForm::class)->name('mrp.kueri.form');
+
+                    Route::get('/insiden', InsidenIndex::class)->name('mrp.insiden.index');
+                    Route::get('/insiden/baru', InsidenForm::class)->name('mrp.insiden.create');
+                    Route::get('/insiden/{insiden}', InsidenForm::class)->name('mrp.insiden.form');
+
+                    Route::get('/masalah', MasalahIndex::class)->name('mrp.masalah.index');
+                    Route::get('/masalah/baru', MasalahForm::class)->name('mrp.masalah.create');
+                    Route::get('/masalah/{masalah}', MasalahForm::class)->name('mrp.masalah.form');
+                });
+        });
     });
 
     // ─── Admin Only Routes ────────────────────────────────────────────────────
@@ -186,6 +227,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/review/mpn/layanan/{layanan}', KonteksMpnIndex::class)->name('review.mpn.konteks');
         Route::get('/review/mpr/layanan/{layanan}', KonteksMprIndex::class)->name('review.mpr.konteks');
         Route::get('/review/mkb/layanan/{layanan}', KonteksMkbIndex::class)->name('review.mkb.konteks');
+        Route::get('/review/mrp/layanan/{layanan}', KonteksMrpIndex::class)->name('review.mrp.konteks');
         Route::get('/user', UserIndex::class)->name('user.index');
         Route::get('/trash', TrashIndex::class)->name('trash.index');
     });

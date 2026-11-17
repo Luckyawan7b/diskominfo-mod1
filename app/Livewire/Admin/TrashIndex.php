@@ -12,6 +12,11 @@ use App\Models\MprAnalisisRisiko;
 use App\Models\MprKonteks;
 use App\Models\MprPerubahan;
 use App\Models\MrKonteks;
+use App\Models\MrpInsiden;
+use App\Models\MrpKonteks;
+use App\Models\MrpKueri;
+use App\Models\MrpMasalah;
+use App\Models\MrpPermintaanLayanan;
 use App\Models\MrRisiko;
 use App\Models\User;
 use Livewire\Attributes\Layout;
@@ -47,6 +52,11 @@ class TrashIndex extends Component
             'mkb_konteks'   => MkbKonteks::class,
             'mkb_analisis_dampak' => MkbAnalisisDampak::class,
             'mkb_uji_coba'  => MkbUjiCoba::class,
+            'mrp_konteks'   => MrpKonteks::class,
+            'mrp_permintaan_layanan' => MrpPermintaanLayanan::class,
+            'mrp_kueri'     => MrpKueri::class,
+            'mrp_insiden'   => MrpInsiden::class,
+            'mrp_masalah'   => MrpMasalah::class,
             'user'          => User::class,
         ];
     }
@@ -145,6 +155,11 @@ class TrashIndex extends Component
             'mkb_konteks'     => MkbKonteks::onlyTrashed()->with(['deletedBy', 'layanan'])->latest('deleted_at')->get(),
             'mkb_analisis_dampak' => MkbAnalisisDampak::onlyTrashed()->with(['deletedBy', 'konteks'])->latest('deleted_at')->get(),
             'mkb_uji_coba'    => MkbUjiCoba::onlyTrashed()->with(['deletedBy', 'konteks'])->latest('deleted_at')->get(),
+            'mrp_konteks'     => MrpKonteks::onlyTrashed()->with(['deletedBy', 'layanan'])->latest('deleted_at')->get(),
+            'mrp_permintaan_layanan' => MrpPermintaanLayanan::onlyTrashed()->with(['deletedBy', 'konteks'])->latest('deleted_at')->get(),
+            'mrp_kueri'       => MrpKueri::onlyTrashed()->with(['deletedBy', 'konteks'])->latest('deleted_at')->get(),
+            'mrp_insiden'     => MrpInsiden::onlyTrashed()->with(['deletedBy', 'konteks'])->latest('deleted_at')->get(),
+            'mrp_masalah'     => MrpMasalah::onlyTrashed()->with(['deletedBy', 'konteks'])->latest('deleted_at')->get(),
             'user'            => User::onlyTrashed()->with('deletedBy')->latest('deleted_at')->get(),
             default           => collect(),
         };

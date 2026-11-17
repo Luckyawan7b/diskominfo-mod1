@@ -1,20 +1,54 @@
 <div class="pb-16">
     {{-- Floating Toast Notification --}}
-    <div x-data="{ show: false, title: '', message: '' }"
-         x-on:notify.window="title = $event.detail.title || 'Berhasil'; message = $event.detail.message || ''; show = true; setTimeout(() => show = false, 3500)"
-         x-show="show"
-         x-transition
-         style="display: none;"
-         class="fixed bottom-6 right-6 z-50 max-w-sm bg-surface border border-emerald-200 dark:border-emerald-800/60 rounded-xl shadow-lg p-4 flex items-start gap-3">
-        <div class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+    <div
+        x-data="{
+            show: false,
+            title: 'Berhasil',
+            message: '',
+            timeout: null,
+            init() {
+                @if (session('notify'))
+                    this.notify(@js(session('notify')), 'Berhasil');
+                @elseif (session('success'))
+                    this.notify(@js(session('success')), 'Berhasil');
+                @endif
+            },
+            notify(msg, customTitle = 'Berhasil') {
+                this.message = msg || '';
+                this.title = customTitle || 'Berhasil';
+                this.show = true;
+                clearTimeout(this.timeout);
+                this.timeout = setTimeout(() => { this.show = false; }, 4000);
+            }
+        }"
+        x-on:notify.window="notify($event.detail.message, $event.detail.title || 'Berhasil')"
+        x-show="show"
+        x-cloak
+        x-transition:enter="transition ease-out duration-300 transform"
+        x-transition:enter-start="opacity-0 translate-y-3 sm:translate-y-0 sm:translate-x-4"
+        x-transition:enter-end="opacity-100 translate-y-0 sm:translate-x-0"
+        x-transition:leave="transition ease-in duration-200 transform"
+        x-transition:leave-start="opacity-100 translate-y-0 sm:translate-x-0"
+        x-transition:leave-end="opacity-0 translate-y-3 sm:translate-y-0 sm:translate-x-4"
+        style="display: none;"
+        role="status"
+        aria-live="polite"
+        class="fixed top-20 right-4 sm:right-6 z-50 max-w-sm w-full bg-surface border border-emerald-500/30 rounded-xl shadow-xl p-4 flex items-start gap-3 backdrop-blur-md"
+    >
+        <div class="w-8 h-8 rounded-full bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 flex items-center justify-center shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
             </svg>
         </div>
-        <div class="flex-1 min-w-0">
-            <p class="text-xs font-bold text-text-strong" x-text="title"></p>
-            <p class="text-xs text-muted mt-0.5 leading-relaxed" x-text="message"></p>
+        <div class="flex-1 min-w-0 pt-0.5">
+            <p class="text-sm font-semibold text-text-strong" x-text="title"></p>
+            <p class="text-xs text-muted mt-0.5 break-words leading-relaxed" x-text="message"></p>
         </div>
+        <button type="button" @click="show = false" class="text-muted hover:text-text p-1 rounded-md transition-colors shrink-0 cursor-pointer" title="Tutup">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
     </div>
 
     {{-- Top Navigation --}}
@@ -95,7 +129,7 @@
     @else
         <div class="grid grid-cols-1 gap-4">
             @foreach ($items as $item)
-                <div class="bg-surface border border-border rounded-xl p-5 shadow-2xs hover:border-accent/40 transition">
+                <div wire:key="ujicoba-card-{{ $item->id }}" class="bg-surface border border-border rounded-xl p-5 shadow-2xs hover:border-accent/40 transition">
                     <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                         <div class="space-y-2 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
@@ -143,11 +177,13 @@
                             @if ($isEditable)
                                 <button type="button"
                                         @click="$dispatch('confirm-action', {
+                                            wireId: $wire.id,
+                                            action: 'deleteUjiCoba',
+                                            params: [{{ $item->id }}],
                                             title: 'Hapus Skenario Uji Coba',
                                             message: 'Apakah Anda yakin ingin menghapus skenario uji coba ini?',
                                             confirmText: 'Ya, Hapus',
-                                            method: 'deleteUjiCoba',
-                                            params: [{{ $item->id }}]
+                                            type: 'danger'
                                         })"
                                         class="text-xs text-rose-600 hover:text-rose-700 font-medium px-2 py-1 cursor-pointer">
                                     Hapus

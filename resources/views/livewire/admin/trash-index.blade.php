@@ -21,6 +21,11 @@
                 'mkb_konteks'     => 'Konteks MKB',
                 'mkb_analisis_dampak' => 'Dampak BIA',
                 'mkb_uji_coba'    => 'Uji Coba MKB',
+                'mrp_konteks'     => 'Konteks MRP',
+                'mrp_permintaan_layanan' => 'Permintaan MRP',
+                'mrp_kueri'       => 'Kueri MRP',
+                'mrp_insiden'     => 'Insiden MRP',
+                'mrp_masalah'     => 'Masalah MRP',
                 'user'            => 'User',
             ] as $key => $label)
                 <button
@@ -75,6 +80,11 @@
                                 'mkb_konteks'     => ($item->layanan->nama_layanan ?? 'Layanan?') . ' (' . $item->tahun_penilaian . ')',
                                 'mkb_analisis_dampak' => \Illuminate\Support\Str::limit($item->potensi_insiden ?? '-', 60),
                                 'mkb_uji_coba'    => ($item->kode_referensi ?? '-') . ' — ' . \Illuminate\Support\Str::limit($item->judul_skenario ?? '', 50),
+                                'mrp_konteks'     => ($item->layanan->nama_layanan ?? 'Layanan?') . ' (' . $item->tahun_penilaian . ')',
+                                'mrp_permintaan_layanan' => ($item->id_request ?? '-') . ' — ' . \Illuminate\Support\Str::limit($item->cakupan_layanan ?? '', 50),
+                                'mrp_kueri'       => ($item->id_kueri ?? '-') . ' — ' . \Illuminate\Support\Str::limit($item->judul ?? '', 50),
+                                'mrp_insiden'     => ($item->id_insiden ?? '-') . ' — ' . \Illuminate\Support\Str::limit($item->deskripsi_insiden ?? '', 50),
+                                'mrp_masalah'     => ($item->id_masalah ?? '-') . ' — ' . \Illuminate\Support\Str::limit($item->diagnosa_akar_masalah ?? '', 50),
                                 'user'            => $item->name . ' (' . $item->email . ')',
                                 default           => 'Item #' . $item->id,
                             };

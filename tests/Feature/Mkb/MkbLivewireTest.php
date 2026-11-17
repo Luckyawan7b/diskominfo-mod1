@@ -48,7 +48,7 @@ class MkbLivewireTest extends TestCase
         return [$operator, $layanan];
     }
 
-    public function test_operator_can_create_mkb_konteks_and_open_hub(): void
+    public function test_operator_dapat_membuat_konteks_mkb_dan_membuka_hub(): void
     {
         [$operator, $layanan] = $this->createOperatorAndLayanan();
         session(['active_layanan_id' => $layanan->id]);
@@ -73,14 +73,13 @@ class MkbLivewireTest extends TestCase
             ->assertSee('ASPEK 4: UJI COBA & EVALUASI');
     }
 
-    public function test_aspek_1_penetapan_konteks_forms_1_to_8_5_can_load_templates_and_save(): void
+    public function test_aspek_1_penetapan_konteks_form_1_sampai_8_5_muat_template_dan_simpan(): void
     {
         [$operator, $layanan] = $this->createOperatorAndLayanan();
         $konteks = MkbKonteks::factory()->ownedBy($operator, $layanan)->create();
 
         Livewire::actingAs($operator)
             ->test(PenetapanKonteksForm::class, ['konteks' => $konteks])
-            // Tab 1: Formulir 1
             ->set('nama_instansi', 'Dinas Kominfo Kota')
             ->set('nama_layanan_prioritas', 'Portal Layanan Warga')
             ->set('jenis_layanan', 'Publik')
@@ -92,11 +91,9 @@ class MkbLivewireTest extends TestCase
             ->set('ekosistem_pemdi', 'Dukcapil & TTE')
             ->call('saveRuangLingkup')
             ->assertHasNoErrors()
-            // Tab 2: Formulir 2-5 (Tim)
             ->call('loadTemplateTim', MkbTim::JENIS_TIM_MKB)
             ->call('saveTim', MkbTim::JENIS_TIM_MKB)
             ->assertHasNoErrors()
-            // Tab 3: Formulir 6 & 7 (Komunikasi & Kontak)
             ->call('loadTemplateKomunikasi')
             ->call('saveKomunikasi')
             ->assertHasNoErrors()
@@ -107,7 +104,6 @@ class MkbLivewireTest extends TestCase
             ->set('kontakBlocks.0.telepon', '08123456789')
             ->call('saveKontak')
             ->assertHasNoErrors()
-            // Tab 4: Formulir 8.1 - 8.5 (Sumber Daya & Akses TIK)
             ->call('loadTemplateSumberDaya', MkbSumberDaya::KATEGORI_SDM)
             ->call('saveSumberDaya', MkbSumberDaya::KATEGORI_SDM)
             ->assertHasNoErrors()
@@ -126,7 +122,7 @@ class MkbLivewireTest extends TestCase
         $this->assertGreaterThanOrEqual(3, $konteks->aksesTik()->count());
     }
 
-    public function test_aspek_2a_kritikalitas_form_9_calculates_and_saves_score(): void
+    public function test_aspek_2a_kritikalitas_form_9_menghitung_dan_menyimpan_skor(): void
     {
         $this->seed(RefKriteriaBiaSeeder::class);
         [$operator, $layanan] = $this->createOperatorAndLayanan();
@@ -150,12 +146,11 @@ class MkbLivewireTest extends TestCase
         ]);
     }
 
-    public function test_aspek_2b_3_4_flow_from_bia_11_to_strategi_to_uji_coba_and_evaluasi(): void
+    public function test_alur_integrasi_aspek_2b_3_dan_4_dari_bia_ke_strategi_hingga_uji_coba_evaluasi(): void
     {
         [$operator, $layanan] = $this->createOperatorAndLayanan();
         $konteks = MkbKonteks::factory()->ownedBy($operator, $layanan)->create();
 
-        // 1. Buat Skenario BIA 1.1 (Formulir 10) dari template
         Livewire::actingAs($operator)
             ->test(AnalisisDampakIndex::class, ['konteks' => $konteks])
             ->call('createFromTemplate', 'server_aplikasi_gagal')
@@ -164,14 +159,12 @@ class MkbLivewireTest extends TestCase
         $dampak = MkbAnalisisDampak::where('mkb_konteks_id', $konteks->id)->firstOrFail();
         $this->assertSame('DRP', $dampak->kategori_keberlangsungan);
 
-        // Edit via AnalisisDampakForm
         Livewire::actingAs($operator)
             ->test(AnalisisDampakForm::class, ['konteks' => $konteks, 'dampak' => $dampak])
             ->set('rto', '2 jam')
             ->call('save')
             ->assertHasNoErrors();
 
-        // 2. Aspek 3: Strategi Pemulihan (Formulir 11) menyalin otomatis dari Skenario 1, 2, 3
         Livewire::actingAs($operator)
             ->test(StrategiPemulihanForm::class, ['konteks' => $konteks])
             ->call('copyFromSkenario', 0)
@@ -182,7 +175,6 @@ class MkbLivewireTest extends TestCase
         $this->assertNotNull($strategi);
         $this->assertStringContainsString('Skenario 1', $strategi->langkah_pemulihan);
 
-        // 3. Aspek 4: Uji Coba & Evaluasi (Formulir 12 & 13) dibuat otomatis dari Strategi
         Livewire::actingAs($operator)
             ->test(UjiCobaIndex::class, ['konteks' => $konteks])
             ->call('generateFromStrategi', $strategi->id)
@@ -191,7 +183,6 @@ class MkbLivewireTest extends TestCase
         $ujiCoba = MkbUjiCoba::where('mkb_konteks_id', $konteks->id)->firstOrFail();
         $this->assertSame(5, $ujiCoba->langkah()->count());
 
-        // Tambahkan Evaluasi Pembelajaran (Formulir 13) dan simpan
         Livewire::actingAs($operator)
             ->test(UjiCobaForm::class, ['konteks' => $konteks, 'ujiCoba' => $ujiCoba])
             ->call('loadSampleEvaluasi')
@@ -201,25 +192,22 @@ class MkbLivewireTest extends TestCase
         $this->assertSame(1, $ujiCoba->evaluasi()->count());
     }
 
-    public function test_admin_can_view_mkb_in_readonly_mode_and_manage_trash(): void
+    public function test_admin_melihat_mkb_dalam_mode_read_only_dan_mengelola_tempat_sampah(): void
     {
         [$operator, $layanan] = $this->createOperatorAndLayanan();
         $admin = User::factory()->admin()->create();
         $konteks = MkbKonteks::factory()->ownedBy($operator, $layanan)->create();
 
-        // Admin read-only check on PenetapanKonteksForm
         Livewire::actingAs($admin)
             ->test(PenetapanKonteksForm::class, ['konteks' => $konteks])
             ->assertViewHas('isEditable', false)
             ->call('saveRuangLingkup')
             ->assertForbidden();
 
-        // LayananRingkasanData includes MKB counts
         $ringkasan = app(LayananRingkasanData::class)->untuk($layanan);
         $this->assertTrue($ringkasan['modul']['mk']['aktif']);
         $this->assertSame(1, $ringkasan['mk']['konteks']);
 
-        // Soft delete & restore via TrashIndex
         $konteks->delete();
         $this->assertSoftDeleted('mkb_konteks', ['id' => $konteks->id]);
 
@@ -233,5 +221,133 @@ class MkbLivewireTest extends TestCase
             'id' => $konteks->id,
             'deleted_at' => null,
         ]);
+    }
+
+    public function test_operator_dapat_menghapus_kartu_dan_atribut_di_seluruh_modul_mkb_dengan_notifikasi(): void
+    {
+        $this->seed(RefKriteriaBiaSeeder::class);
+        [$operator, $layanan] = $this->createOperatorAndLayanan();
+        session(['active_layanan_id' => $layanan->id]);
+
+        $konteks = MkbKonteks::factory()->ownedBy($operator, $layanan)->create();
+
+        $penetapan = Livewire::actingAs($operator)
+            ->test(PenetapanKonteksForm::class, ['konteks' => $konteks])
+            ->call('loadTemplateTim', MkbTim::JENIS_TIM_MKB)
+            ->call('loadTemplateKomunikasi')
+            ->call('addKontakRow', 'internal')
+            ->set('kontakBlocks.0.nama', 'Budi Santoso')
+            ->set('kontakBlocks.0.jabatan', 'Koordinator Layanan')
+            ->set('kontakBlocks.0.organisasi', 'Dinas Kominfo Kota')
+            ->set('kontakBlocks.0.telepon', '08123456789')
+            ->call('saveKontak')
+            ->call('loadTemplateSumberDaya', MkbSumberDaya::KATEGORI_SDM)
+            ->call('loadTemplateAksesTik');
+
+        $initialTimCount = $konteks->tim()->where('jenis_tim', MkbTim::JENIS_TIM_MKB)->count();
+        $initialKomCount = $konteks->rencanaKomunikasi()->count();
+        $initialSdCount = $konteks->sumberDaya()->where('kategori', MkbSumberDaya::KATEGORI_SDM)->count();
+        $initialTikCount = $konteks->aksesTik()->count();
+
+        $penetapan
+            ->call('removeTimRow', MkbTim::JENIS_TIM_MKB, 0)
+            ->assertDispatched('notify')
+            ->call('removeKomunikasiRow', 0)
+            ->assertDispatched('notify')
+            ->call('removeKontakRow', 0)
+            ->assertDispatched('notify')
+            ->call('removeSumberDayaRow', MkbSumberDaya::KATEGORI_SDM, 0)
+            ->assertDispatched('notify')
+            ->call('removeAksesTikRow', 0)
+            ->assertDispatched('notify');
+
+        $this->assertSame($initialTimCount - 1, $konteks->tim()->where('jenis_tim', MkbTim::JENIS_TIM_MKB)->count());
+        $this->assertSame($initialKomCount - 1, $konteks->rencanaKomunikasi()->count());
+        $this->assertSame(0, $konteks->kontak()->count());
+        $this->assertSame($initialSdCount - 1, $konteks->sumberDaya()->where('kategori', MkbSumberDaya::KATEGORI_SDM)->count());
+        $this->assertSame($initialTikCount - 1, $konteks->aksesTik()->count());
+
+        $firstKriteria = RefKriteriaBia::orderBy('urutan_global')->firstOrFail();
+        Livewire::actingAs($operator)
+            ->test(KritikalitasForm::class, ['konteks' => $konteks])
+            ->call('selectOption', $firstKriteria->id, 't ≤ 3', 100)
+            ->call('save')
+            ->call('clearOption', $firstKriteria->id)
+            ->assertDispatched('notify');
+
+        $this->assertDatabaseMissing('mkb_kritikalitas_detail', [
+            'ref_kriteria_bia_id' => $firstKriteria->id,
+        ]);
+
+        Livewire::actingAs($operator)
+            ->test(AnalisisDampakIndex::class, ['konteks' => $konteks])
+            ->call('createFromTemplate', 'server_aplikasi_gagal')
+            ->call('createFromTemplate', 'perangkat_kerja_rusak');
+
+        $dampaks = MkbAnalisisDampak::where('mkb_konteks_id', $konteks->id)->orderBy('id')->get();
+        $this->assertCount(2, $dampaks);
+
+        Livewire::actingAs($operator)
+            ->test(StrategiPemulihanForm::class, ['konteks' => $konteks])
+            ->call('copyFromSkenario', 0)
+            ->call('saveStrategi', 0)
+            ->assertHasNoErrors()
+            ->call('deleteStrategi', 0)
+            ->assertDispatched('notify');
+
+        $this->assertNull($dampaks[0]->fresh()->strategiPemulihan);
+
+        Livewire::actingAs($operator)
+            ->test(StrategiPemulihanForm::class, ['konteks' => $konteks])
+            ->call('copyFromSkenario', 0)
+            ->call('saveStrategi', 0);
+
+        $strategi = $dampaks[0]->fresh()->strategiPemulihan;
+
+        Livewire::actingAs($operator)
+            ->test(UjiCobaIndex::class, ['konteks' => $konteks])
+            ->call('generateFromStrategi', $strategi->id);
+
+        $ujiCoba = MkbUjiCoba::where('mkb_konteks_id', $konteks->id)->firstOrFail();
+        $this->assertSame(5, $ujiCoba->langkah()->count());
+
+        Livewire::actingAs($operator)
+            ->test(UjiCobaForm::class, ['konteks' => $konteks, 'ujiCoba' => $ujiCoba])
+            ->call('loadSampleEvaluasi')
+            ->call('removeLangkahRow', 0)
+            ->assertDispatched('notify')
+            ->call('removeEvaluasiRow', 0)
+            ->assertDispatched('notify');
+
+        $this->assertSame(4, $ujiCoba->langkah()->count());
+        $this->assertSame(0, $ujiCoba->evaluasi()->count());
+
+        Livewire::actingAs($operator)
+            ->test(UjiCobaIndex::class, ['konteks' => $konteks])
+            ->call('deleteUjiCoba', $ujiCoba->id)
+            ->assertDispatched('notify');
+
+        $this->assertSoftDeleted('mkb_uji_coba', ['id' => $ujiCoba->id]);
+
+        Livewire::actingAs($operator)
+            ->test(AnalisisDampakIndex::class, ['konteks' => $konteks])
+            ->call('deleteDampak', $dampaks[0]->id)
+            ->assertDispatched('notify');
+
+        $this->assertSoftDeleted('mkb_analisis_dampak', ['id' => $dampaks[0]->id]);
+
+        Livewire::actingAs($operator)
+            ->test(AnalisisDampakForm::class, ['konteks' => $konteks, 'dampak' => $dampaks[1]])
+            ->call('deleteDampak')
+            ->assertRedirect(route('mkb.dampak.index', $konteks));
+
+        $this->assertSoftDeleted('mkb_analisis_dampak', ['id' => $dampaks[1]->id]);
+
+        Livewire::actingAs($operator)
+            ->test(KonteksMkbIndex::class)
+            ->call('deleteKonteks', $konteks->id)
+            ->assertDispatched('notify');
+
+        $this->assertSoftDeleted('mkb_konteks', ['id' => $konteks->id]);
     }
 }

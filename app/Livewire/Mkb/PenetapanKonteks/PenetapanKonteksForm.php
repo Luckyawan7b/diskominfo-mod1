@@ -9,6 +9,7 @@ use App\Models\MkbRencanaKomunikasi;
 use App\Models\MkbSumberDaya;
 use App\Models\MkbTim;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
@@ -301,6 +302,7 @@ class PenetapanKonteksForm extends Component
                 ->get()
                 ->map(fn (MkbTim $t) => [
                     'id' => $t->id,
+                    'uid' => 'tim-'.$t->id,
                     'nama' => $t->nama,
                     'jabatan_tanggung_jawab' => $t->jabatan_tanggung_jawab,
                     'wewenang' => $t->wewenang,
@@ -313,6 +315,7 @@ class PenetapanKonteksForm extends Component
             ->get()
             ->map(fn (MkbRencanaKomunikasi $r) => [
                 'id' => $r->id,
+                'uid' => 'kom-'.$r->id,
                 'informasi_disampaikan' => $r->informasi_disampaikan,
                 'kategori_komunikasi' => $r->kategori_komunikasi,
                 'pengirim' => $r->pengirim,
@@ -328,6 +331,7 @@ class PenetapanKonteksForm extends Component
             ->get()
             ->map(fn (MkbKontak $c) => [
                 'id' => $c->id,
+                'uid' => 'kontak-'.$c->id,
                 'jenis_kontak' => $c->jenis_kontak,
                 'nama' => $c->nama,
                 'jabatan' => $c->jabatan,
@@ -344,6 +348,7 @@ class PenetapanKonteksForm extends Component
                 ->get()
                 ->map(fn (MkbSumberDaya $s) => [
                     'id' => $s->id,
+                    'uid' => 'sd-'.$s->id,
                     'nama_sumber_daya' => $s->nama_sumber_daya,
                     'kuantitas' => $s->kuantitas,
                     'sumber_penyedia' => $s->sumber_penyedia,
@@ -356,6 +361,7 @@ class PenetapanKonteksForm extends Component
             ->get()
             ->map(fn (MkbAksesTik $a) => [
                 'id' => $a->id,
+                'uid' => 'akses-'.$a->id,
                 'sistem_tik' => $a->sistem_tik,
                 'tipe_akses' => $a->tipe_akses,
                 'komentar' => $a->komentar ?? '',
@@ -449,6 +455,7 @@ class PenetapanKonteksForm extends Component
 
         $this->timBlocks[$jenis][] = [
             'id' => null,
+            'uid' => (string) Str::ulid(),
             'nama' => '',
             'jabatan_tanggung_jawab' => '',
             'wewenang' => $jenis === MkbTim::JENIS_TIM_MKB ? MkbTim::WEWENANG_TIM_MKB_OPTIONS[0] : '',
@@ -473,6 +480,16 @@ class PenetapanKonteksForm extends Component
 
         unset($this->timBlocks[$jenis][$index]);
         $this->timBlocks[$jenis] = array_values($this->timBlocks[$jenis]);
+
+        foreach ($this->timBlocks[$jenis] as $idx => $item) {
+            if (! empty($item['id'])) {
+                MkbTim::where('mkb_konteks_id', $this->konteks->id)
+                    ->where('id', $item['id'])
+                    ->update(['urutan' => $idx + 1]);
+            }
+        }
+
+        $this->resetErrorBag();
         $this->dispatch('notify', message: 'Baris anggota tim berhasil dihapus.', title: 'Berhasil Dihapus');
     }
 
@@ -597,7 +614,7 @@ class PenetapanKonteksForm extends Component
         };
 
         foreach ($templates as $tpl) {
-            $this->timBlocks[$jenis][] = array_merge(['id' => null], $tpl);
+            $this->timBlocks[$jenis][] = array_merge(['id' => null, 'uid' => (string) Str::ulid()], $tpl);
         }
 
         $this->autoSaveQuietly();
@@ -665,6 +682,7 @@ class PenetapanKonteksForm extends Component
         $this->ensureEditable();
         $this->komunikasiBlocks[] = [
             'id' => null,
+            'uid' => (string) Str::ulid(),
             'informasi_disampaikan' => '',
             'kategori_komunikasi' => 'Internal',
             'pengirim' => '',
@@ -692,6 +710,16 @@ class PenetapanKonteksForm extends Component
 
         unset($this->komunikasiBlocks[$index]);
         $this->komunikasiBlocks = array_values($this->komunikasiBlocks);
+
+        foreach ($this->komunikasiBlocks as $idx => $item) {
+            if (! empty($item['id'])) {
+                MkbRencanaKomunikasi::where('mkb_konteks_id', $this->konteks->id)
+                    ->where('id', $item['id'])
+                    ->update(['urutan' => $idx + 1]);
+            }
+        }
+
+        $this->resetErrorBag();
         $this->dispatch('notify', message: 'Baris rencana komunikasi berhasil dihapus.', title: 'Berhasil Dihapus');
     }
 
@@ -752,7 +780,7 @@ class PenetapanKonteksForm extends Component
         ];
 
         foreach ($templates as $tpl) {
-            $this->komunikasiBlocks[] = array_merge(['id' => null], $tpl);
+            $this->komunikasiBlocks[] = array_merge(['id' => null, 'uid' => (string) Str::ulid()], $tpl);
         }
 
         $this->autoSaveQuietly();
@@ -823,6 +851,7 @@ class PenetapanKonteksForm extends Component
         $this->ensureEditable();
         $this->kontakBlocks[] = [
             'id' => null,
+            'uid' => (string) Str::ulid(),
             'jenis_kontak' => in_array($jenis, ['internal', 'eksternal'], true) ? $jenis : 'internal',
             'nama' => '',
             'jabatan' => '',
@@ -849,6 +878,16 @@ class PenetapanKonteksForm extends Component
 
         unset($this->kontakBlocks[$index]);
         $this->kontakBlocks = array_values($this->kontakBlocks);
+
+        foreach ($this->kontakBlocks as $idx => $item) {
+            if (! empty($item['id'])) {
+                MkbKontak::where('mkb_konteks_id', $this->konteks->id)
+                    ->where('id', $item['id'])
+                    ->update(['urutan' => $idx + 1]);
+            }
+        }
+
+        $this->resetErrorBag();
         $this->dispatch('notify', message: 'Kontak darurat berhasil dihapus.', title: 'Berhasil Dihapus');
     }
 
@@ -915,6 +954,7 @@ class PenetapanKonteksForm extends Component
 
         $this->sumberDayaBlocks[$kategori][] = [
             'id' => null,
+            'uid' => (string) Str::ulid(),
             'nama_sumber_daya' => '',
             'kuantitas' => '',
             'sumber_penyedia' => '',
@@ -939,6 +979,16 @@ class PenetapanKonteksForm extends Component
 
         unset($this->sumberDayaBlocks[$kategori][$index]);
         $this->sumberDayaBlocks[$kategori] = array_values($this->sumberDayaBlocks[$kategori]);
+
+        foreach ($this->sumberDayaBlocks[$kategori] as $idx => $item) {
+            if (! empty($item['id'])) {
+                MkbSumberDaya::where('mkb_konteks_id', $this->konteks->id)
+                    ->where('id', $item['id'])
+                    ->update(['urutan' => $idx + 1]);
+            }
+        }
+
+        $this->resetErrorBag();
         $this->dispatch('notify', message: 'Baris sumber daya berhasil dihapus.', title: 'Berhasil Dihapus');
     }
 
@@ -1038,7 +1088,7 @@ class PenetapanKonteksForm extends Component
         };
 
         foreach ($templates as $tpl) {
-            $this->sumberDayaBlocks[$kategori][] = array_merge(['id' => null], $tpl);
+            $this->sumberDayaBlocks[$kategori][] = array_merge(['id' => null, 'uid' => (string) Str::ulid()], $tpl);
         }
 
         $this->autoSaveQuietly();
@@ -1104,6 +1154,7 @@ class PenetapanKonteksForm extends Component
         $this->ensureEditable();
         $this->aksesTikBlocks[] = [
             'id' => null,
+            'uid' => (string) Str::ulid(),
             'sistem_tik' => '',
             'tipe_akses' => '',
             'komentar' => '',
@@ -1126,6 +1177,16 @@ class PenetapanKonteksForm extends Component
 
         unset($this->aksesTikBlocks[$index]);
         $this->aksesTikBlocks = array_values($this->aksesTikBlocks);
+
+        foreach ($this->aksesTikBlocks as $idx => $item) {
+            if (! empty($item['id'])) {
+                MkbAksesTik::where('mkb_konteks_id', $this->konteks->id)
+                    ->where('id', $item['id'])
+                    ->update(['urutan' => $idx + 1]);
+            }
+        }
+
+        $this->resetErrorBag();
         $this->dispatch('notify', message: 'Baris keperluan akses TIK berhasil dihapus.', title: 'Berhasil Dihapus');
     }
 
@@ -1151,7 +1212,7 @@ class PenetapanKonteksForm extends Component
         ];
 
         foreach ($templates as $tpl) {
-            $this->aksesTikBlocks[] = array_merge(['id' => null], $tpl);
+            $this->aksesTikBlocks[] = array_merge(['id' => null, 'uid' => (string) Str::ulid()], $tpl);
         }
 
         $this->autoSaveQuietly();

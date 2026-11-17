@@ -193,6 +193,19 @@ class AnalisisDampakForm extends Component
         }
     }
 
+    public function deleteDampak(): void
+    {
+        $this->ensureEditable();
+
+        if (! $this->dampak || ! $this->dampak->exists) {
+            return;
+        }
+
+        $this->dampak->delete();
+        session()->flash('notify', 'Skenario analisis dampak bisnis berhasil dihapus.');
+        $this->redirect(route('mkb.dampak.index', $this->konteks), navigate: false);
+    }
+
     public function render()
     {
         $user = auth()->user();
