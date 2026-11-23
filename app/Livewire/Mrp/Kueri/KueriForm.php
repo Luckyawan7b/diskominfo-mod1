@@ -33,6 +33,8 @@ class KueriForm extends Component
 
     public string $kanal_masuk = 'Website';
 
+    public string $kanal_masuk_lainnya = '';
+
     public string $judul = '';
 
     public string $jenis = MrpKueri::JENIS_PERTANYAAN;
@@ -89,7 +91,17 @@ class KueriForm extends Component
         $this->id_pengguna = $m->id_pengguna ?? '';
         $this->email = $m->email ?? '';
         $this->no_hp = $m->no_hp ?? '';
-        $this->kanal_masuk = $m->kanal_masuk ?: 'Website';
+
+        $kanalTersimpan = $m->kanal_masuk ?: 'Website';
+        $opsiStandar = array_values(array_diff(MrpKueri::KANAL_MASUK_OPTIONS, [MrpKueri::KANAL_LAIN_LAIN]));
+        if (in_array($kanalTersimpan, $opsiStandar, true)) {
+            $this->kanal_masuk = $kanalTersimpan;
+            $this->kanal_masuk_lainnya = '';
+        } else {
+            $this->kanal_masuk = MrpKueri::KANAL_LAIN_LAIN;
+            $this->kanal_masuk_lainnya = $kanalTersimpan === MrpKueri::KANAL_LAIN_LAIN ? '' : $kanalTersimpan;
+        }
+
         $this->judul = $m->judul ?? '';
         $this->jenis = $m->jenis ?: MrpKueri::JENIS_PERTANYAAN;
         $this->deskripsi = $m->deskripsi ?? '';
@@ -157,7 +169,8 @@ class KueriForm extends Component
             'id_pengguna'            => ['required', 'string', 'max:100'],
             'email'                  => ['nullable', 'email', 'max:255'],
             'no_hp'                  => ['nullable', 'string', 'max:50'],
-            'kanal_masuk'            => ['required', 'string', 'max:100'],
+            'kanal_masuk'            => ['required', Rule::in(MrpKueri::KANAL_MASUK_OPTIONS)],
+            'kanal_masuk_lainnya'    => ['nullable', 'required_if:kanal_masuk,' . MrpKueri::KANAL_LAIN_LAIN, 'string', 'max:100'],
             'judul'                  => ['required', 'string', 'max:255'],
             'jenis'                  => ['required', Rule::in(MrpKueri::JENIS_OPTIONS)],
             'deskripsi'              => ['required', 'string', 'max:4000'],
@@ -172,11 +185,13 @@ class KueriForm extends Component
             'realisasi_penyelesaian' => ['nullable', 'string', 'max:100'],
             'apakah_insiden'         => ['boolean'],
         ], [
-            'waktu_masuk.required'     => 'Waktu masuk kueri wajib diisi.',
-            'cakupan_layanan.required' => 'Cakupan Layanan Terkait wajib diisi.',
-            'id_pengguna.required'     => 'ID Pengguna (NIK / NIP) wajib diisi.',
-            'judul.required'           => 'Judul kueri wajib diisi.',
-            'deskripsi.required'       => 'Deskripsi kueri wajib diisi.',
+            'waktu_masuk.required'            => 'Waktu masuk kueri wajib diisi.',
+            'cakupan_layanan.required'        => 'Cakupan Layanan Terkait wajib diisi.',
+            'id_pengguna.required'            => 'ID Pengguna (NIK / NIP) wajib diisi.',
+            'kanal_masuk.required'            => 'Kanal Masuk wajib dipilih.',
+            'kanal_masuk_lainnya.required_if' => 'Deskripsi nama kanal yang masuk wajib diisi jika memilih Lain-lain.',
+            'judul.required'                  => 'Judul kueri wajib diisi.',
+            'deskripsi.required'              => 'Deskripsi kueri wajib diisi.',
         ]);
 
         DB::transaction(function () {
@@ -201,6 +216,10 @@ class KueriForm extends Component
                 }
             }
 
+            $kanalFinal = $this->kanal_masuk === MrpKueri::KANAL_LAIN_LAIN
+                ? trim($this->kanal_masuk_lainnya)
+                : trim($this->kanal_masuk);
+
             $payload = [
                 'mrp_konteks_id'         => $this->konteks->id,
                 'mrp_insiden_id'         => $insidenId,
@@ -209,7 +228,7 @@ class KueriForm extends Component
                 'id_pengguna'            => trim($this->id_pengguna),
                 'email'                  => filled($this->email) ? trim($this->email) : null,
                 'no_hp'                  => filled($this->no_hp) ? trim($this->no_hp) : null,
-                'kanal_masuk'            => trim($this->kanal_masuk),
+                'kanal_masuk'            => $kanalFinal,
                 'judul'                  => trim($this->judul),
                 'jenis'                  => $this->jenis,
                 'deskripsi'              => trim($this->deskripsi),

@@ -94,13 +94,26 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-text mb-1.5">Kanal Masuk <span class="text-danger">*</span></label>
-                    <input type="text" wire:model="kanal_masuk" list="mrp-kueri-kanal-list" {{ !$isEditable ? 'disabled' : '' }}
-                           class="w-full rounded-lg border border-border bg-field px-3.5 py-2 text-sm text-text focus:outline-none focus:ring-2 focus:ring-accent">
-                    <datalist id="mrp-kueri-kanal-list">
+                    <select wire:model.live="kanal_masuk" {{ !$isEditable ? 'disabled' : '' }}
+                            class="w-full rounded-lg border border-border bg-field px-3.5 py-2 text-sm text-text focus:outline-none focus:ring-2 focus:ring-accent">
                         @foreach($kanalOptions as $kOpt)
-                            <option value="{{ $kOpt }}">
+                            <option value="{{ $kOpt }}">{{ $kOpt }}</option>
                         @endforeach
-                    </datalist>
+                    </select>
+                    @error('kanal_masuk') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
+
+                    @if($kanal_masuk === 'Lain-lain')
+                        <div class="mt-2.5">
+                            <label class="block text-xs font-semibold text-text mb-1">
+                                Deskripsi Nama Kanal yang Masuk <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" wire:model="kanal_masuk_lainnya"
+                                   placeholder="Tuliskan nama kanal yang masuk (contoh: Aplikasi Mobile, Loket MPP...)"
+                                   {{ !$isEditable ? 'disabled' : '' }}
+                                   class="w-full rounded-lg border border-border bg-field px-3.5 py-2 text-sm text-text focus:outline-none focus:ring-2 focus:ring-accent">
+                            @error('kanal_masuk_lainnya') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
+                        </div>
+                    @endif
                 </div>
 
                 <div>

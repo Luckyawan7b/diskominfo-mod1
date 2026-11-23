@@ -1,13 +1,25 @@
 <div>
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
+    <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold text-text-strong">Pemantauan Risiko — {{ $konteks->tahun_penilaian }}</h1>
-            <p class="text-sm text-muted mt-1">Formulir 9 (Modul 3.1): Catatan realisasi dan data dukung pelaksanaan mitigasi</p>
+            <div class="flex items-center gap-2 text-xs text-muted mb-1">
+                <a href="{{ route('konteks.form', $konteks) }}" class="hover:text-accent transition font-medium flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    Ringkasan Konteks MR ({{ $konteks->tahun_penilaian }} / {{ $konteks->tahun_pelaksanaan ?? $konteks->tahun_penilaian }})
+                </a>
+                <span>/</span>
+                <span class="text-text font-semibold">Tahap 3: Pemantauan Risiko (Formulir 3.1)</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold text-text-strong tracking-tight">Pemantauan Risiko — {{ $konteks->tahun_penilaian }}</h1>
+            <p class="text-xs sm:text-sm text-muted mt-1">Formulir 9 (Modul 3.1): Catatan realisasi dan data dukung pelaksanaan mitigasi</p>
         </div>
-        <div class="flex gap-3">
-            <a href="{{ route('risiko.index', $konteks) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border text-sm text-text hover:bg-surface-soft transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5m0 0l5-5m-5 5h12"/></svg>
-                Daftar Risiko
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <a href="{{ route('risiko.peta', $konteks) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border bg-surface text-xs font-semibold text-text hover:text-accent transition-colors">
+                ← Peta Risiko (F3.0)
+            </a>
+            <a href="{{ route('konteks.form', $konteks) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border bg-surface text-xs font-semibold text-text hover:text-accent hover:border-accent/40 transition-colors">
+                Kembali ke Hub MR
             </a>
         </div>
     </div>

@@ -58,14 +58,14 @@ class KonteksIndex extends Component
             // Operator: hanya konteks dari layanan aktif jika ada
             $query = MrKonteks::whereHas('layanan', fn ($q) => $q->where('created_by', $user->id))
                 ->with(['layanan.creator', 'risiko'])
-                ->withCount('risiko');
+                ->withCount(['sasaranUpr', 'risiko']);
                 
             if ($this->activeLayanan) {
                 $query->where('layanan_id', $this->activeLayanan->id);
             }
         } else {
             // Admin: konteks berdasarkan layanan yang sedang di-review
-            $query = MrKonteks::with(['layanan.creator', 'risiko'])->withCount('risiko');
+            $query = MrKonteks::with(['layanan.creator', 'risiko'])->withCount(['sasaranUpr', 'risiko']);
             if ($this->activeLayanan) {
                 $query->where('layanan_id', $this->activeLayanan->id);
             }
@@ -179,6 +179,22 @@ class KonteksIndex extends Component
 
         $this->showCreateModal = false;
         $this->redirect(route('konteks.form', $konteks), navigate: true);
+    }
+
+    public function deleteKonteks(int $id): void
+    {
+        $user = auth()->user();
+        if (! $user || ! $user->isOperator()) {
+            abort(403);
+        }
+
+        $konteks = MrKonteks::whereHas('layanan', fn ($q) => $q->where('created_by', $user->id))
+            ->findOrFail($id);
+
+        $konteks->delete();
+        $pesan = 'Dokumen Konteks Manajemen Risiko berhasil dipindahkan ke Tempat Sampah.';
+        session()->flash('success', $pesan);
+        $this->dispatch('notify', message: $pesan, title: 'Berhasil Dihapus');
     }
 
     private function duplicateNonRiskData(MrKonteks $source, MrKonteks $target): void

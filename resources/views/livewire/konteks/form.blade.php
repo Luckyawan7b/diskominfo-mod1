@@ -1,28 +1,33 @@
 <div>
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-text-strong">Penetapan Konteks — Penilaian {{ $konteks->tahun_penilaian }} / Pelaksanaan {{ $konteks->tahun_pelaksanaan }}</h1>
-            <p class="text-sm text-muted mt-1">Formulir 1 & 4: Identitas instansi dan selera risiko</p>
-        </div>
-        <div class="flex flex-wrap gap-3">
-            <a href="{{ route('export.mr', $konteks) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border bg-surface-soft hover:bg-border text-sm font-medium text-text transition-colors">
-                <svg class="w-4 h-4 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                Export Excel (.xlsx)
-            </a>
-            @if($isEditable)
-                <button wire:click="save" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-sm font-semibold text-white shadow-lg transition-all cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                    Simpan Draft
-                </button>
-            @endif
-            <a href="{{ route('sasaran.form', $konteks) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border text-sm text-text hover:bg-surface-soft transition-colors">
-                Sasaran UPR
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-            </a>
-        </div>
-    </div>
+    @php
+        ob_start();
+    @endphp
+        <a href="{{ route('export.mr', $konteks) }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-border bg-surface-soft hover:bg-border text-xs font-semibold text-text transition-colors">
+            <svg class="w-4 h-4 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Export Excel (.xlsx)
+        </a>
+        @if($isEditable)
+            <button wire:click="save" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-xs font-semibold text-white shadow-lg transition-all cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                Simpan Draft
+            </button>
+        @endif
+        <a href="{{ route('sasaran.form', $konteks) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border bg-surface text-xs font-semibold text-text hover:text-accent hover:border-accent/40 transition-colors">
+            Lanjut ke Langkah 1B (Sasaran UPR)
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </a>
+    @php
+        $headerActionsHtml = new \Illuminate\Support\HtmlString(ob_get_clean());
+    @endphp
 
-    {{-- Wizard steps --}}
+    @include('livewire.konteks.partials.penetapan-konteks-tabs', [
+        'konteks'       => $konteks,
+        'activeStep'    => 'identitas',
+        'isEditable'    => $isEditable,
+        'pageTitle'     => 'Penetapan Konteks — Penilaian ' . $konteks->tahun_penilaian . ' / Pelaksanaan ' . $konteks->tahun_pelaksanaan,
+        'pageSubtitle'  => 'Formulir 1 & 4: Identitas instansi, tugas & fungsi Unit Pemilik Risiko (UPR), serta batas selera risiko.',
+        'headerActions' => $headerActionsHtml,
+    ])
 
     {{-- Form --}}
     <div class="rounded-xl border border-border bg-surface p-6 sm:p-8 space-y-6">

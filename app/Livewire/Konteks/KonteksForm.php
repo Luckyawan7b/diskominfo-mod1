@@ -69,7 +69,8 @@ class KonteksForm extends Component
                 'Manajemen Risiko' => auth()->user()->isAdmin()
                     ? route('admin.review.konteks', $this->konteks->layanan_id)
                     : route('konteks.index'),
-                'Konteks ' . $this->konteks->tahun_penilaian . ' / ' . $this->konteks->tahun_pelaksanaan => null,
+                'Konteks ' . $this->konteks->tahun_penilaian . ' / ' . $this->konteks->tahun_pelaksanaan => route('konteks.form', $this->konteks),
+                'Penetapan Konteks' => null,
             ],
         ])->layout('components.layouts.app', [
             'konteks' => $this->konteks,

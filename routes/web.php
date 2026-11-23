@@ -9,6 +9,7 @@ use App\Livewire\Auth\Login;
 use App\Livewire\Dashboard;
 use App\Livewire\Konteks\KonteksForm;
 use App\Livewire\Konteks\KonteksIndex;
+use App\Livewire\Konteks\KonteksMrHub;
 use App\Livewire\Layanan\LayananForm;
 use App\Livewire\Layanan\LayananIndex;
 use App\Livewire\Layanan\LayananPengaturan;
@@ -115,7 +116,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/', KonteksIndex::class)->name('konteks.index');
 
             Route::prefix('konteks/{konteks}')->middleware('konteks.access')->group(function () {
-                Route::get('/', KonteksForm::class)->name('konteks.form');
+                Route::get('/', KonteksMrHub::class)->name('konteks.form');
+                Route::get('/penetapan-konteks', KonteksForm::class)->name('mr.penetapan-konteks.form');
                 Route::get('/sasaran', SasaranForm::class)->name('sasaran.form');
                 Route::get('/struktur', StrukturPelaksanaForm::class)->name('struktur.form');
                 Route::get('/risiko', RisikoIndex::class)->name('risiko.index');

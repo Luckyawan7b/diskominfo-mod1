@@ -52,13 +52,15 @@ class MrpKueri extends Model
         self::STATUS_DITUTUP,
     ];
 
+    public const KANAL_LAIN_LAIN = 'Lain-lain';
+
     public const KANAL_MASUK_OPTIONS = [
-        'Website',
-        'Aplikasi Mobile',
-        'WhatsApp',
-        'Loket MPP',
-        'Email',
+        'WA',
         'Telepon',
+        'Lentik',
+        'Email',
+        'Website',
+        self::KANAL_LAIN_LAIN,
     ];
 
     /** Tabel 3a. Jenis Kueri */

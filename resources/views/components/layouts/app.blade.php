@@ -51,15 +51,55 @@
                 <div class="border-t border-sidebar-border my-2"></div>
             @endif
 
+            {{-- Global Module Context Links (Selalu tampil untuk Operator) --}}
+            @if(!auth()->user()->isAdmin())
+                <a href="{{ route('konteks.index') }}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->is('manajemen-risiko*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                    Daftar Konteks MR
+                </a>
+                <a href="{{ route('konteks-mpn.index') }}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->is('manajemen-pengetahuan*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                    Daftar Konteks MPN
+                </a>
+                <a href="{{ route('konteks-mpr.index') }}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->is('manajemen-perubahan*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                    </svg>
+                    Daftar Konteks MPR
+                </a>
+                <a href="{{ route('konteks-mkb.index') }}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->is('manajemen-keberlangsungan*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    Daftar Konteks MKB
+                </a>
+                <a href="{{ route('konteks-mrp.index') }}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->is('manajemen-relasi*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    Daftar Konteks MRP
+                </a>
+            @endif
+
+            {{-- MR Sidebar (ketika di dalam konteks MR) --}}
             @if(isset($konteks) && $konteks)
-                {{-- MODE B: Ada Konteks Aktif --}}
-                <div class="mb-4">
+                <div class="border-t border-sidebar-border my-2"></div>
+                <div class="mb-3">
                     <div class="px-3 py-2 mx-1 rounded-lg bg-black/20 dark:bg-black/30 border border-white/10">
                         <div class="text-sm font-semibold text-sidebar-text leading-tight">
                             {{ $konteks->nama_instansi ?: ($konteks->layanan?->creator?->nama_dinas ?? 'Perangkat Daerah') }} — {{ $konteks->nama_upr ?: 'Tanpa UPR' }}
                         </div>
                         <div class="text-[11px] text-sidebar-muted mt-1">
-                            Penilaian {{ $konteks->tahun_penilaian }} / Pelaksanaan {{ $konteks->tahun_pelaksanaan }}
+                            MR — Penilaian {{ $konteks->tahun_penilaian }} / Pelaksanaan {{ $konteks->tahun_pelaksanaan }}
                         </div>
                         <a href="{{ auth()->user()->isAdmin() ? route('admin.review.konteks', $konteks->layanan_id) : route('konteks.index') }}" class="inline-block mt-2 text-[10px] text-sidebar-muted hover:text-sidebar-text uppercase tracking-wider font-semibold transition-colors">
                             &larr; Ganti Konteks
@@ -83,70 +123,37 @@
                     </div>
                 </div>
 
-                <a href="{{ route('konteks.form', $konteks) }}" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('konteks.form') || request()->routeIs('sasaran.form') || request()->routeIs('struktur.form') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
-                    Formulir 0.0 — Penetapan Konteks
-                </a>
-                <div class="ml-6 space-y-1 mb-2">
-                    <a href="{{ route('konteks.form', $konteks) }}" class="block px-3 py-1.5 rounded-lg text-xs transition-colors {{ request()->routeIs('konteks.form') ? 'text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text' }}">Identitas & Selera Risiko</a>
-                    <a href="{{ route('sasaran.form', $konteks) }}" class="block px-3 py-1.5 rounded-lg text-xs transition-colors {{ request()->routeIs('sasaran.form') ? 'text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text' }}">Sasaran UPR</a>
-                    <a href="{{ route('struktur.form', $konteks) }}" class="block px-3 py-1.5 rounded-lg text-xs transition-colors {{ request()->routeIs('struktur.form') ? 'text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text' }}">Struktur Pelaksana</a>
-                </div>
+                <p class="px-4 py-1 text-[10px] font-semibold text-sidebar-muted uppercase tracking-widest">Modul Risiko</p>
 
-                <a href="{{ route('risiko.index', $konteks) }}" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('risiko.*') && !request()->routeIs('risiko.peta') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
-                    Formulir 1.0 — Daftar Risiko
-                </a>
-                
-                <a href="{{ route('layanan-digital.index', $konteks) }}" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('layanan-digital.*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
-                    Formulir 2.0 — Layanan Digital
-                </a>
-                
-                <a href="{{ route('risiko.peta', $konteks) }}" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('risiko.peta') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
-                    Formulir 3.0 — Peta Risiko
-                </a>
-                
-                <a href="{{ route('pemantauan.form', $konteks) }}" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('pemantauan.form') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
-                    Formulir 3.1 — Pemantauan
+                <a href="{{ route('konteks.form', $konteks) }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('konteks.form') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    Peta Alur MR (Hub)
                 </a>
 
-            @else
-                {{-- MODE A: Tidak ada konteks spesifik --}}
-                @if(!auth()->user()->isAdmin())
-                    <a href="{{ route('konteks.index') }}"
-                       class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->routeIs('konteks.*') && !request()->routeIs('konteks-mpn.*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                        </svg>
-                        Daftar Konteks MR
-                    </a>
-                    <a href="{{ route('konteks-mpn.index') }}"
-                       class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->routeIs('konteks-mpn.*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                        </svg>
-                        Daftar Konteks MPN
-                    </a>
-                    <a href="{{ route('konteks-mpr.index') }}"
-                       class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->routeIs('konteks-mpr.*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
-                        </svg>
-                        Daftar Konteks MPR
-                    </a>
-                    <a href="{{ route('konteks-mkb.index') }}"
-                       class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->routeIs('konteks-mkb.*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                        </svg>
-                        Daftar Konteks MKB
-                    </a>
-                    <a href="{{ route('konteks-mrp.index') }}"
-                       class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->routeIs('konteks-mrp.*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        </svg>
-                        Daftar Konteks MRP
-                    </a>
-                @endif
+                <a href="{{ route('mr.penetapan-konteks.form', $konteks) }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('mr.penetapan-konteks.*') || request()->routeIs('sasaran.form') || request()->routeIs('struktur.form') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    1. Penetapan Konteks (F0.0)
+                </a>
+
+                <a href="{{ route('risiko.index', $konteks) }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('risiko.*') && !request()->routeIs('risiko.peta') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    2. Daftar Risiko (F1.0)
+                </a>
+                
+                <a href="{{ route('layanan-digital.index', $konteks) }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('layanan-digital.*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    3. Layanan Digital (F2.0)
+                </a>
+                
+                <a href="{{ route('risiko.peta', $konteks) }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('risiko.peta') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    4. Peta Risiko (F3.0)
+                </a>
+                
+                <a href="{{ route('pemantauan.form', $konteks) }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('pemantauan.form') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
+                    5. Pemantauan (F3.1)
+                </a>
             @endif
 
             {{-- MPN Sidebar (ketika di dalam konteks MPN) --}}

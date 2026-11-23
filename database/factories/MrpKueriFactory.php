@@ -24,7 +24,7 @@ class MrpKueriFactory extends Factory
             'id_pengguna'            => '3517' . fake()->numerify('############'),
             'email'                  => fake()->safeEmail(),
             'no_hp'                  => '0813-' . fake()->numerify('####-####'),
-            'kanal_masuk'            => fake()->randomElement(MrpKueri::KANAL_MASUK_OPTIONS),
+            'kanal_masuk'            => fake()->randomElement(['WA', 'Telepon', 'Lentik', 'Email', 'Website']),
             'judul'                  => fake()->sentence(5),
             'jenis'                  => fake()->randomElement(MrpKueri::JENIS_OPTIONS),
             'deskripsi'              => fake()->paragraph(),

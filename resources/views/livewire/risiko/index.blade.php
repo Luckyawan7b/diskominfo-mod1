@@ -1,20 +1,28 @@
 <div>
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
+    <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold text-text-strong">Daftar Risiko — {{ $konteks->tahun_penilaian }}</h1>
-            <p class="text-sm text-muted mt-1">Formulir 5-7: Identifikasi, analisis, evaluasi, dan perlakuan risiko</p>
+            <div class="flex items-center gap-2 text-xs text-muted mb-1">
+                <a href="{{ route('konteks.form', $konteks) }}" class="hover:text-accent transition font-medium flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    Ringkasan Konteks MR ({{ $konteks->tahun_penilaian }} / {{ $konteks->tahun_pelaksanaan ?? $konteks->tahun_penilaian }})
+                </a>
+                <span>/</span>
+                <span class="text-text font-semibold">Tahap 2: Daftar &amp; Analisis Risiko (Formulir 1.0)</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold text-text-strong tracking-tight">Daftar Risiko — {{ $konteks->tahun_penilaian }}</h1>
+            <p class="text-xs sm:text-sm text-muted mt-1">Formulir 5–8: Identifikasi, analisis, evaluasi, dan perlakuan risiko SPBE</p>
         </div>
-        <div class="flex flex-wrap items-center gap-3">
-            <a href="{{ route('pemantauan.form', $konteks) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border text-sm text-text hover:bg-surface-soft transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-                Pemantauan
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <a href="{{ route('struktur.form', $konteks) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border bg-surface text-xs font-semibold text-text hover:text-accent transition-colors">
+                ← Tahap 1 (Penetapan Konteks)
             </a>
-            <a href="{{ route('risiko.peta', $konteks) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border text-sm text-text hover:bg-surface-soft transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6z"/></svg>
-                Peta Risiko
+            <a href="{{ route('layanan-digital.index', $konteks) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border bg-surface text-xs font-semibold text-text hover:text-accent hover:border-accent/40 transition-colors">
+                Lanjut ke Layanan Digital (F2.0) →
             </a>
             @if($isEditable)
-                <a href="{{ route('risiko.form', [$konteks, 'new']) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-sm font-semibold text-white shadow-lg transition-all">
+                <a href="{{ route('risiko.form', [$konteks, 'new']) }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-xs font-semibold text-white shadow-lg transition-all">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                     Tambah Risiko
                 </a>
