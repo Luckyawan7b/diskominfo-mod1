@@ -80,16 +80,20 @@
 
     /* Chrome: Sidebar & Topbar (Light) */
     --color-sidebar: var(--color-primary);
-    --color-sidebar-border: var(--color-primary-dark);
+    --color-sidebar-border: #1f2a68;
     --color-sidebar-text: #ffffff;
-    --color-sidebar-muted: #a9b2f5;
-    --color-sidebar-hover: var(--color-primary-light);
+    --color-sidebar-muted: #c7d2fe;
+    --color-sidebar-hover: #344396;
+    --color-sidebar-active: #3f50ad;
+    --color-sidebar-accent: #93c5fd;
+    --color-sidebar-badge-bg: #4f61c4;
+    --color-sidebar-badge-text: #ffffff;
     
-    --color-topbar: var(--color-primary);
-    --color-topbar-border: var(--color-primary-dark);
-    --color-topbar-text: #ffffff;
-    --color-topbar-muted: #a9b2f5;
-    --color-topbar-hover: var(--color-primary-light);
+    --color-topbar: var(--color-surface);
+    --color-topbar-border: var(--color-border);
+    --color-topbar-text: var(--color-text-strong);
+    --color-topbar-muted: var(--color-muted);
+    --color-topbar-hover: var(--color-surface-soft);
 }
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
@@ -138,11 +142,15 @@
     --color-module-bg: #1c2340;
 
     /* Chrome: Sidebar & Topbar (Dark) */
-    --color-sidebar: var(--color-surface-soft);
+    --color-sidebar: var(--color-surface);
     --color-sidebar-border: var(--color-border);
     --color-sidebar-text: var(--color-text-strong);
     --color-sidebar-muted: var(--color-muted);
-    --color-sidebar-hover: var(--color-surface-raised);
+    --color-sidebar-hover: #1f2940;
+    --color-sidebar-active: #273354;
+    --color-sidebar-accent: var(--color-primary-light);
+    --color-sidebar-badge-bg: #313f66;
+    --color-sidebar-badge-text: var(--color-text);
     
     --color-topbar: var(--color-surface);
     --color-topbar-border: var(--color-border);

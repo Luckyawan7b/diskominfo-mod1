@@ -19,8 +19,8 @@ class KonteksMrpIndexHubTest extends TestCase
         $data = $this->siapkanDataMrp();
 
         // Operator membuat konteks tahun 2027
+        session(['active_layanan_id' => $data->layanan->id]);
         Livewire::actingAs($data->operator)
-            ->withSession(['active_layanan_id' => $data->layanan->id])
             ->test(KonteksMrpIndex::class)
             ->set('newTahun', 2027)
             ->call('createKonteks')

@@ -1,143 +1,231 @@
 <div>
+    {{-- Header Halaman --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
         <div>
             <h1 class="text-2xl font-bold text-text-strong">Tempat Sampah</h1>
-            <p class="text-sm text-muted mt-1">Data yang dihapus disimpan di sini dan dapat dipulihkan</p>
+            <p class="text-sm text-muted mt-1">Data yang dihapus sementara tersimpan di sini dan dapat dipulihkan kapan saja</p>
+        </div>
+
+        <div class="inline-flex items-center gap-2 self-start sm:self-auto px-3.5 py-2 rounded-xl border border-border bg-surface text-xs font-medium text-text shadow-xs">
+            <svg class="w-4 h-4 text-muted shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+            @if($totalTrashCount > 0)
+                <span><strong class="text-text-strong">{{ $totalTrashCount }}</strong> data di <strong class="text-text-strong">{{ $nonEmptyCategoryCount }}</strong> kategori</span>
+            @else
+                <span class="text-muted">Tempat sampah kosong</span>
+            @endif
         </div>
     </div>
 
-    {{-- Tab Navigation --}}
-    <div x-data="{ tab: @entangle('activeTab') }" class="mb-6">
-        <div class="flex flex-wrap gap-1 p-1 rounded-xl bg-surface-soft border border-border">
-            @foreach([
-                'layanan'         => 'Layanan',
-                'mr_konteks'      => 'Konteks MR',
-                'mr_risiko'       => 'Risiko',
-                'mpn_konteks'     => 'Konteks MPN',
-                'mpn_pengetahuan' => 'Pengetahuan',
-                'mpr_konteks'     => 'Konteks MPR',
-                'mpr_perubahan'   => 'Perubahan',
-                'mpr_analisis_risiko' => 'Risiko MPR',
-                'mkb_konteks'     => 'Konteks MKB',
-                'mkb_analisis_dampak' => 'Dampak BIA',
-                'mkb_uji_coba'    => 'Uji Coba MKB',
-                'mrp_konteks'     => 'Konteks MRP',
-                'mrp_permintaan_layanan' => 'Permintaan MRP',
-                'mrp_kueri'       => 'Kueri MRP',
-                'mrp_insiden'     => 'Insiden MRP',
-                'mrp_masalah'     => 'Masalah MRP',
-                'user'            => 'User',
-            ] as $key => $label)
+    {{-- Toolbar Ringkas: Search + Dropdown Kategori Terkelompok + Reset --}}
+    <div class="flex flex-col sm:flex-row gap-3 mb-5">
+        <div class="relative flex-1">
+            <svg class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input
+                type="text"
+                wire:model.live.debounce.300ms="search"
+                placeholder="Cari nama data, kategori, atau penghapus..."
+                aria-label="Cari data di tempat sampah"
+                class="w-full rounded-lg border border-border bg-field text-sm text-text pl-9 pr-9 py-2 focus:outline-none focus:ring-2 focus:ring-accent"
+            >
+            @if($search !== '')
                 <button
-                    wire:click="$set('activeTab', '{{ $key }}')"
-                    class="flex-1 px-3 py-2 rounded-lg text-xs font-medium transition-all cursor-pointer
-                        {{ $activeTab === $key
-                            ? 'bg-surface text-text-strong shadow border border-border'
-                            : 'text-muted hover:text-text' }}"
+                    type="button"
+                    wire:click="$set('search', '')"
+                    aria-label="Bersihkan pencarian"
+                    title="Bersihkan pencarian"
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-muted hover:text-text hover:bg-surface-soft transition-colors cursor-pointer"
                 >
-                    {{ $label }}
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
                 </button>
-            @endforeach
+            @endif
         </div>
+
+        <select
+            wire:model.live="activeTab"
+            aria-label="Filter kategori data terhapus"
+            class="sm:w-72 rounded-lg border border-border bg-field text-sm text-text px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent"
+        >
+            <option value="all">Semua Kategori ({{ $totalTrashCount }})</option>
+            @foreach($groups as $groupKey => $group)
+                <optgroup label="{{ $group['label'] }}">
+                    <option value="group:{{ $groupKey }}">Semua {{ $group['code'] }} ({{ $countsByGroup[$groupKey] ?? 0 }})</option>
+                    @foreach($catalog as $typeKey => $meta)
+                        @if($meta['group'] === $groupKey)
+                            <option value="{{ $typeKey }}">{{ $meta['label'] }} ({{ $countsByType[$typeKey] ?? 0 }})</option>
+                        @endif
+                    @endforeach
+                </optgroup>
+            @endforeach
+        </select>
+
+        @if($activeTab !== 'all' || $search !== '')
+            <button
+                type="button"
+                wire:click="resetFilters"
+                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-border bg-surface text-xs font-medium text-muted hover:text-text hover:bg-surface-soft transition-colors cursor-pointer shrink-0"
+            >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                Reset Filter
+            </button>
+        @endif
     </div>
-
-
 
     {{-- Tabel Data Terhapus --}}
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
         @if($trashedData->isEmpty())
-            <div class="py-16 text-center">
-                <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-surface-soft flex items-center justify-center border border-border">
-                    <svg class="w-8 h-8 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                    </svg>
+            <div class="py-16 px-4 text-center">
+                <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-surface-soft flex items-center justify-center border border-border">
+                    @if($totalTrashCount === 0)
+                        <svg class="w-7 h-7 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                    @else
+                        <svg class="w-7 h-7 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    @endif
                 </div>
-                <p class="text-muted text-sm">Tempat sampah untuk kategori ini kosong.</p>
+                @if($totalTrashCount === 0)
+                    <p class="text-sm font-medium text-text-strong">Tempat sampah bersih.</p>
+                    <p class="text-xs text-muted mt-1">Tidak ada data yang terhapus saat ini.</p>
+                @else
+                    <p class="text-sm font-medium text-text-strong">Tidak ada data terhapus yang cocok dengan filter saat ini.</p>
+                    <button
+                        type="button"
+                        wire:click="resetFilters"
+                        class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-border bg-surface-soft hover:bg-border text-xs font-semibold text-text transition-colors cursor-pointer"
+                    >
+                        Tampilkan Semua ({{ $totalTrashCount }})
+                    </button>
+                @endif
             </div>
         @else
-            <table class="w-full text-sm">
-                <thead>
-                    <tr class="border-b border-border">
-                        <th class="text-left px-5 py-3.5 text-xs font-semibold text-muted uppercase">Nama / Identitas</th>
-                        <th class="text-left px-5 py-3.5 text-xs font-semibold text-muted uppercase hidden sm:table-cell">Dihapus oleh</th>
-                        <th class="text-left px-5 py-3.5 text-xs font-semibold text-muted uppercase hidden sm:table-cell">Dihapus pada</th>
-                        <th class="text-right px-5 py-3.5 text-xs font-semibold text-muted uppercase">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-border">
-                    @foreach($trashedData as $item)
-                        @php
-                            // Tentukan nama tampilan sesuai tipe data
-                            $displayName = match($activeTab) {
-                                'layanan'         => $item->nama_layanan ?? 'Layanan #' . $item->id,
-                                'mr_konteks'      => ($item->layanan->nama_layanan ?? 'Layanan?') . ' — ' . ($item->nama_upr ?? '-') . ' (' . $item->tahun_penilaian . ')',
-                                'mr_risiko'       => $item->kode_risiko . ' — ' . \Illuminate\Support\Str::limit($item->peristiwa_risiko ?? '', 50),
-                                'mpn_konteks'     => ($item->layanan->nama_layanan ?? 'Layanan?') . ' (' . $item->tahun_penilaian . ')',
-                                'mpn_pengetahuan' => \Illuminate\Support\Str::limit($item->nama_pengetahuan ?? '-', 60),
-                                'mpr_konteks'     => ($item->layanan->nama_layanan ?? 'Layanan?') . ' (' . $item->tahun_penilaian . ')',
-                                'mpr_perubahan'   => $item->id_perubahan . ' - ' . \Illuminate\Support\Str::limit($item->detail_perubahan ?? '', 50),
-                                'mpr_analisis_risiko' => $item->kode_risiko . ' - ' . \Illuminate\Support\Str::limit($item->risiko ?? '', 50),
-                                'mkb_konteks'     => ($item->layanan->nama_layanan ?? 'Layanan?') . ' (' . $item->tahun_penilaian . ')',
-                                'mkb_analisis_dampak' => \Illuminate\Support\Str::limit($item->potensi_insiden ?? '-', 60),
-                                'mkb_uji_coba'    => ($item->kode_referensi ?? '-') . ' — ' . \Illuminate\Support\Str::limit($item->judul_skenario ?? '', 50),
-                                'mrp_konteks'     => ($item->layanan->nama_layanan ?? 'Layanan?') . ' (' . $item->tahun_penilaian . ')',
-                                'mrp_permintaan_layanan' => ($item->id_request ?? '-') . ' — ' . \Illuminate\Support\Str::limit($item->cakupan_layanan ?? '', 50),
-                                'mrp_kueri'       => ($item->id_kueri ?? '-') . ' — ' . \Illuminate\Support\Str::limit($item->judul ?? '', 50),
-                                'mrp_insiden'     => ($item->id_insiden ?? '-') . ' — ' . \Illuminate\Support\Str::limit($item->deskripsi_insiden ?? '', 50),
-                                'mrp_masalah'     => ($item->id_masalah ?? '-') . ' — ' . \Illuminate\Support\Str::limit($item->diagnosa_akar_masalah ?? '', 50),
-                                'user'            => $item->name . ' (' . $item->email . ')',
-                                default           => 'Item #' . $item->id,
-                            };
-                        @endphp
-                        <tr class="hover:bg-surface-soft transition-colors">
-                            <td class="px-5 py-4">
-                                <span class="text-text font-medium">{{ $displayName }}</span>
-                            </td>
-                            <td class="px-5 py-4 text-muted text-xs hidden sm:table-cell">
-                                {{ $item->deletedBy?->name ?? '—' }}
-                                @if($item->deletedBy?->nama_dinas)
-                                    <div class="text-muted/70">{{ $item->deletedBy->nama_dinas }}</div>
-                                @endif
-                            </td>
-                            <td class="px-5 py-4 text-muted text-xs hidden sm:table-cell">
-                                {{ $item->deleted_at?->format('d M Y, H:i') ?? '—' }}
-                            </td>
-                            <td class="px-5 py-4 text-right">
-                                <div class="flex items-center gap-2 justify-end">
-                                    {{-- Tombol Pulihkan --}}
-                                    <button
-                                        @click="$dispatch('confirm-action', {
-                                            wireId: $wire.id,
-                                            action: 'restore',
-                                            params: ['{{ $activeTab }}', {{ $item->id }}],
-                                            title: 'Pulihkan Data',
-                                            message: 'Yakin ingin memulihkan data ini?',
-                                            confirmText: 'Ya, Pulihkan',
-                                            type: 'info'
-                                        })"
-                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 text-xs font-medium transition-colors cursor-pointer"
-                                    >
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
-                                        </svg>
-                                        Pulihkan
-                                    </button>
-                                    {{-- Tombol Hapus Permanen --}}
-                                    <button
-                                        wire:click="openForceDeleteModal('{{ $activeTab }}', {{ $item->id }}, '{{ addslashes($displayName) }}')"
-                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-danger/10 text-danger hover:bg-danger/20 border border-danger/20 text-xs font-medium transition-colors cursor-pointer"
-                                    >
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                        </svg>
-                                        Hapus Permanen
-                                    </button>
-                                </div>
-                            </td>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="bg-surface-soft/70 border-b border-border">
+                            <th class="text-left px-5 py-3.5 text-xs font-semibold text-muted uppercase tracking-wider">Data / Identitas</th>
+                            <th class="text-left px-5 py-3.5 text-xs font-semibold text-muted uppercase tracking-wider">Kategori</th>
+                            <th class="text-left px-5 py-3.5 text-xs font-semibold text-muted uppercase tracking-wider hidden md:table-cell">Dihapus Oleh</th>
+                            <th class="text-left px-5 py-3.5 text-xs font-semibold text-muted uppercase tracking-wider hidden sm:table-cell">Waktu Dihapus</th>
+                            <th class="text-right px-5 py-3.5 text-xs font-semibold text-muted uppercase tracking-wider">Aksi</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody class="divide-y divide-border">
+                        @foreach($trashedData as $row)
+                            <tr wire:key="trash-{{ $row['type'] }}-{{ $row['id'] }}" class="hover:bg-surface-soft transition-colors">
+                                <td class="px-5 py-4">
+                                    <div class="text-text-strong font-medium break-words">{{ $row['display_name'] }}</div>
+                                    <div class="sm:hidden text-xs text-muted mt-1 space-x-1.5">
+                                        <span>{{ $row['deleted_by_name'] ?? '—' }}</span>
+                                        <span>&bull;</span>
+                                        <span>{{ $row['deleted_at']?->format('d M Y, H:i') ?? '—' }}</span>
+                                    </div>
+                                </td>
+                                <td class="px-5 py-4 whitespace-nowrap">
+                                    @if($row['module_group'] !== 'umum')
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-module-bg text-primary border border-primary/20">
+                                            <span class="font-semibold">{{ $row['module_code'] }}</span>
+                                            <span class="opacity-60">&middot;</span>
+                                            <span>{{ $row['type_label'] }}</span>
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-surface-soft text-text border border-border">
+                                            {{ $row['type_label'] }}
+                                        </span>
+                                    @endif
+                                </td>
+                                <td class="px-5 py-4 text-xs hidden md:table-cell">
+                                    <div class="text-text font-medium">{{ $row['deleted_by_name'] ?? '—' }}</div>
+                                    @if($row['deleted_by_dinas'])
+                                        <div class="text-muted mt-0.5">{{ $row['deleted_by_dinas'] }}</div>
+                                    @endif
+                                </td>
+                                <td class="px-5 py-4 text-xs hidden sm:table-cell whitespace-nowrap">
+                                    <div class="text-text">{{ $row['deleted_at']?->format('d M Y, H:i') ?? '—' }}</div>
+                                    @if($row['deleted_at'])
+                                        <div class="text-muted mt-0.5">{{ $row['deleted_at']->locale('id')->diffForHumans() }}</div>
+                                    @endif
+                                </td>
+                                <td class="px-5 py-4 text-right whitespace-nowrap">
+                                    <div class="inline-flex items-center gap-1.5 justify-end">
+                                        {{-- Tombol Utama: Pulihkan --}}
+                                        <button
+                                            type="button"
+                                            @click="$dispatch('confirm-action', {
+                                                wireId: $wire.id,
+                                                action: 'restore',
+                                                params: [@js($row['type']), {{ $row['id'] }}],
+                                                title: 'Pulihkan Data',
+                                                message: 'Yakin ingin memulihkan data ini?',
+                                                subMessage: @js($row['display_name']),
+                                                confirmText: 'Ya, Pulihkan',
+                                                type: 'info'
+                                            })"
+                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-success-bg text-success hover:bg-success/15 border border-success/30 text-xs font-semibold transition-colors cursor-pointer"
+                                        >
+                                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+                                            </svg>
+                                            Pulihkan
+                                        </button>
+                                        {{-- Tombol Ikon Ringkas: Hapus Permanen --}}
+                                        <button
+                                            type="button"
+                                            @click="$wire.openForceDeleteModal(@js($row['type']), {{ $row['id'] }}, @js($row['display_name']))"
+                                            title="Hapus Permanen"
+                                            aria-label="Hapus Permanen {{ $row['display_name'] }}"
+                                            class="p-1.5 rounded-lg text-muted hover:text-danger hover:bg-danger-bg border border-transparent hover:border-danger/25 transition-colors cursor-pointer"
+                                        >
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            {{-- Pagination Footer Kustom Berbasis Token --}}
+            @if($trashedData->hasPages())
+                <div class="px-5 py-3.5 border-t border-border bg-surface-soft/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
+                    <div class="text-muted">
+                        Menampilkan <span class="font-semibold text-text-strong">{{ $trashedData->firstItem() }}–{{ $trashedData->lastItem() }}</span> dari <span class="font-semibold text-text-strong">{{ $trashedData->total() }}</span> data
+                    </div>
+                    <div class="inline-flex items-center gap-2 self-end sm:self-auto">
+                        <button
+                            type="button"
+                            wire:click="previousPage"
+                            @disabled($trashedData->onFirstPage())
+                            class="px-3 py-1.5 rounded-lg border border-border bg-surface text-text font-medium hover:bg-surface-soft disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                        >
+                            Sebelumnya
+                        </button>
+                        <span class="text-muted px-1">
+                            Hal. <strong class="text-text-strong">{{ $trashedData->currentPage() }}</strong> / {{ $trashedData->lastPage() }}
+                        </span>
+                        <button
+                            type="button"
+                            wire:click="nextPage"
+                            @disabled(! $trashedData->hasMorePages())
+                            class="px-3 py-1.5 rounded-lg border border-border bg-surface text-text font-medium hover:bg-surface-soft disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                        >
+                            Berikutnya
+                        </button>
+                    </div>
+                </div>
+            @endif
         @endif
     </div>
 
@@ -147,7 +235,7 @@
             <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" wire:click="closeForceDeleteModal"></div>
             <div class="relative bg-surface border border-border rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
                 <div class="flex items-start gap-3">
-                    <div class="w-10 h-10 rounded-full bg-danger/10 flex items-center justify-center border border-danger/20 shrink-0">
+                    <div class="w-10 h-10 rounded-full bg-danger-bg flex items-center justify-center border border-danger/25 shrink-0">
                         <svg class="w-5 h-5 text-danger" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                         </svg>
@@ -165,7 +253,7 @@
 
                 @if($confirmingForceDeleteType === 'layanan' && !empty($forceDeleteRingkasan))
                     @if(!$forceDeleteRingkasan['kosong'])
-                        <div class="rounded-lg bg-danger/10 border border-danger/30 p-3 space-y-2">
+                        <div class="rounded-lg bg-danger-bg border border-danger/30 p-3 space-y-2">
                             <p class="text-xs font-semibold text-danger">
                                 Peringatan: {{ $forceDeleteRingkasan['total_item'] }} data pada {{ $forceDeleteRingkasan['jumlah_modul_terisi'] }} modul beserta lampiran fisiknya akan ikut terhapus permanen!
                             </p>
@@ -213,11 +301,11 @@
 
                 <div class="flex justify-end gap-3 pt-2">
                     <button type="button" wire:click="closeForceDeleteModal"
-                        class="px-4 py-2 rounded-lg border border-border text-sm text-muted hover:bg-surface-soft cursor-pointer">
+                        class="px-4 py-2 rounded-lg border border-border text-sm text-muted hover:bg-surface-soft cursor-pointer transition-colors">
                         Batal
                     </button>
                     <button type="button" wire:click="executeForceDelete"
-                        class="px-4 py-2 rounded-lg bg-danger hover:bg-red-700 text-sm font-semibold text-white cursor-pointer transition-colors">
+                        class="px-4 py-2 rounded-lg bg-danger hover:opacity-90 text-sm font-semibold text-white cursor-pointer transition-opacity">
                         Hapus Permanen
                     </button>
                 </div>

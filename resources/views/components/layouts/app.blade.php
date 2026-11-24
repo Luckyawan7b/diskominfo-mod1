@@ -26,8 +26,8 @@
     <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" class="fixed inset-y-0 left-0 z-40 w-64 bg-sidebar backdrop-blur-sm border-r border-sidebar-border transform transition-transform duration-300 ease-in-out lg:translate-x-0 flex flex-col">
         {{-- Sidebar header --}}
         <div class="h-16 flex items-center gap-3 px-5 border-b border-sidebar-border">
-            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
-                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-8 h-8 rounded-lg bg-white/15 border border-white/20 shadow-sm flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-sidebar-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                 </svg>
             </div>
@@ -54,39 +54,54 @@
             {{-- Global Module Context Links (Selalu tampil untuk Operator) --}}
             @if(!auth()->user()->isAdmin())
                 <a href="{{ route('konteks.index') }}"
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->is('manajemen-risiko*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                   class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->is('manajemen-risiko*') ? 'bg-sidebar-active text-sidebar-text font-semibold shadow-sm' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover font-medium' }}">
+                    @if(request()->is('manajemen-risiko*'))
+                        <span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-sidebar-accent"></span>
+                    @endif
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
                     </svg>
-                    Daftar Konteks MR
+                    <span>Daftar Konteks MR</span>
                 </a>
                 <a href="{{ route('konteks-mpn.index') }}"
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->is('manajemen-pengetahuan*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                   class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->is('manajemen-pengetahuan*') ? 'bg-sidebar-active text-sidebar-text font-semibold shadow-sm' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover font-medium' }}">
+                    @if(request()->is('manajemen-pengetahuan*'))
+                        <span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-sidebar-accent"></span>
+                    @endif
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                     </svg>
-                    Daftar Konteks MPN
+                    <span>Daftar Konteks MPN</span>
                 </a>
                 <a href="{{ route('konteks-mpr.index') }}"
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->is('manajemen-perubahan*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                   class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->is('manajemen-perubahan*') ? 'bg-sidebar-active text-sidebar-text font-semibold shadow-sm' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover font-medium' }}">
+                    @if(request()->is('manajemen-perubahan*'))
+                        <span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-sidebar-accent"></span>
+                    @endif
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
                     </svg>
-                    Daftar Konteks MPR
+                    <span>Daftar Konteks MPR</span>
                 </a>
                 <a href="{{ route('konteks-mkb.index') }}"
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->is('manajemen-keberlangsungan*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                   class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->is('manajemen-keberlangsungan*') ? 'bg-sidebar-active text-sidebar-text font-semibold shadow-sm' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover font-medium' }}">
+                    @if(request()->is('manajemen-keberlangsungan*'))
+                        <span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-sidebar-accent"></span>
+                    @endif
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                     </svg>
-                    Daftar Konteks MKB
+                    <span>Daftar Konteks MKB</span>
                 </a>
                 <a href="{{ route('konteks-mrp.index') }}"
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->is('manajemen-relasi*') ? 'bg-sidebar-hover text-sidebar-text font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                   class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->is('manajemen-relasi*') ? 'bg-sidebar-active text-sidebar-text font-semibold shadow-sm' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover font-medium' }}">
+                    @if(request()->is('manajemen-relasi*'))
+                        <span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-sidebar-accent"></span>
+                    @endif
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
                     </svg>
-                    Daftar Konteks MRP
+                    <span>Daftar Konteks MRP</span>
                 </a>
             @endif
 
@@ -388,20 +403,56 @@
             @endif
 
             @if(auth()->user()->isAdmin())
-                <div class="border-t border-sidebar-border my-2"></div>
-                <p class="px-3 py-1 text-xs font-semibold text-sidebar-muted uppercase tracking-wider">Admin</p>
+                @php
+                    $hasActiveContext = (isset($konteks) && $konteks)
+                        || (isset($mpnKonteks) && $mpnKonteks)
+                        || (isset($mprKonteks) && $mprKonteks)
+                        || (isset($mkbKonteks) && $mkbKonteks)
+                        || (isset($mrpKonteks) && $mrpKonteks);
+                @endphp
+                @if($hasActiveContext)
+                    <div class="border-t border-sidebar-border my-2"></div>
+                @endif
+                <p class="px-3 pt-2 pb-1 text-[11px] font-semibold text-sidebar-muted/80 uppercase tracking-wider">Administrasi</p>
 
-                <a href="{{ route('admin.review.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->routeIs('admin.review.*') ? 'bg-warning/20 text-warning font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
-                    Monitoring
+                <a href="{{ route('admin.review.index') }}"
+                   class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->routeIs('admin.review.*') ? 'bg-sidebar-active text-sidebar-text font-semibold shadow-sm' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover font-medium' }}">
+                    @if(request()->routeIs('admin.review.*'))
+                        <span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-sidebar-accent"></span>
+                    @endif
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                    </svg>
+                    <span>Monitoring</span>
                 </a>
-                <a href="{{ route('admin.user.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->routeIs('admin.user.*') ? 'bg-info/20 text-info font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
-                    Kelola User
+                <a href="{{ route('admin.user.index') }}"
+                   class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->routeIs('admin.user.*') ? 'bg-sidebar-active text-sidebar-text font-semibold shadow-sm' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover font-medium' }}">
+                    @if(request()->routeIs('admin.user.*'))
+                        <span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-sidebar-accent"></span>
+                    @endif
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <span>Kelola User</span>
                 </a>
-                <a href="{{ route('admin.trash.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->routeIs('admin.trash.*') ? 'bg-danger/10 text-danger font-medium' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover' }}">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <a href="{{ route('admin.trash.index') }}"
+                   class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ request()->routeIs('admin.trash.*') ? 'bg-sidebar-active text-sidebar-text font-semibold shadow-sm' : 'text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-hover font-medium' }}">
+                    @if(request()->routeIs('admin.trash.*'))
+                        <span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-sidebar-accent"></span>
+                    @endif
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                     </svg>
-                    Tempat Sampah
+                    <span>Tempat Sampah</span>
+                    <span
+                        x-data="{ count: {{ (int) ($adminTrashCount ?? 0) }} }"
+                        x-on:trash-count-updated.window="count = Number($event.detail.count ?? 0)"
+                        x-show="count > 0"
+                        x-text="count > 99 ? '99+' : count"
+                        x-cloak
+                        aria-label="Jumlah data di tempat sampah"
+                        class="ml-auto inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-semibold bg-sidebar-badge-bg text-sidebar-badge-text"
+                    ></span>
                 </a>
             @endif
         </nav>
@@ -410,9 +461,9 @@
     {{-- Main content --}}
     <div class="lg:ml-64 min-h-screen flex flex-col">
         {{-- Topbar --}}
-        <header class="h-16 bg-topbar/90 backdrop-blur-sm border-b border-topbar-border flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-20">
+        <header class="h-16 bg-topbar/95 backdrop-blur-sm border-b border-topbar-border flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-20">
             {{-- Mobile hamburger --}}
-            <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden p-2 rounded-lg text-topbar-muted hover:text-topbar-text hover:bg-topbar-hover transition-colors">
+            <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden p-2 rounded-lg text-topbar-muted hover:text-topbar-text hover:bg-topbar-hover transition-colors cursor-pointer">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                 </svg>
@@ -421,7 +472,7 @@
             {{-- Breadcrumb --}}
             <div class="flex items-center gap-2 text-sm">
                 @if(auth()->user()->isAdmin())
-                    <a href="{{ route('admin.review.index') }}" class="text-topbar-muted hover:text-topbar-text transition-colors">Monitoring</a>
+                    <a href="{{ route('admin.review.index') }}" class="text-topbar-muted hover:text-topbar-text transition-colors">Admin</a>
                 @else
                     <a href="{{ route('layanan.index') }}" class="text-topbar-muted hover:text-topbar-text transition-colors">Layanan</a>
                 @endif
@@ -447,6 +498,7 @@
                     <p class="text-sm font-medium text-topbar-text">{{ auth()->user()->name }}</p>
                     <p class="text-xs text-topbar-muted">{{ auth()->user()->role->label }}</p>
                 </div>
+                <div class="hidden sm:block h-5 w-px bg-topbar-border"></div>
                 <button
                     type="button"
                     id="theme-toggle-app"
@@ -469,7 +521,7 @@
                 </button>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="p-2 rounded-lg text-topbar-muted hover:text-topbar-text hover:bg-topbar-hover transition-colors cursor-pointer" title="Keluar">
+                    <button type="submit" class="p-2 rounded-lg text-topbar-muted hover:text-topbar-text hover:bg-topbar-hover transition-colors cursor-pointer" title="Keluar" aria-label="Keluar">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                         </svg>
@@ -480,16 +532,32 @@
 
         {{-- Flash messages --}}
         @if(session('success'))
-            <div class="px-4 sm:px-6 lg:px-8 mt-4">
-                <div class="rounded-lg bg-emerald-500/10 border border-emerald-500/20 p-4 text-emerald-400 text-sm">
-                    {{ session('success') }}
+            <div x-data="{ open: true }" x-show="open" class="px-4 sm:px-6 lg:px-8 mt-4">
+                <div class="rounded-xl bg-success-bg border border-success/30 px-4 py-3 text-success text-sm flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span class="font-medium">{{ session('success') }}</span>
+                    </div>
+                    <button type="button" @click="open = false" class="p-1 rounded-md hover:bg-success/10 transition-colors cursor-pointer" aria-label="Tutup notifikasi">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
                 </div>
             </div>
         @endif
         @if(session('error'))
-            <div class="px-4 sm:px-6 lg:px-8 mt-4">
-                <div class="rounded-lg bg-red-500/10 border border-red-500/20 p-4 text-red-400 text-sm">
-                    {{ session('error') }}
+            <div x-data="{ open: true }" x-show="open" class="px-4 sm:px-6 lg:px-8 mt-4">
+                <div class="rounded-xl bg-danger-bg border border-danger/30 px-4 py-3 text-danger text-sm flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span class="font-medium">{{ session('error') }}</span>
+                    </div>
+                    <button type="button" @click="open = false" class="p-1 rounded-md hover:bg-danger/10 transition-colors cursor-pointer" aria-label="Tutup notifikasi">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
                 </div>
             </div>
         @endif

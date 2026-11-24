@@ -56,7 +56,6 @@ class MasalahFormTest extends TestCase
 
         $incTambahan = MrpInsiden::factory()->create([
             'mrp_konteks_id' => $data->konteks->id,
-            'id_insiden' => 'INC-2026-002',
             'mrp_masalah_id' => null,
         ]);
 

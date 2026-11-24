@@ -29,5 +29,13 @@ class AppServiceProvider extends ServiceProvider
         \App\Models\MpnPengetahuan::observe(\App\Observers\MpnPengetahuanObserver::class);
         \App\Models\MpnPemanfaatan::observe(\App\Observers\MpnPemanfaatanObserver::class);
         \App\Models\MprAnalisisRisiko::observe(\App\Observers\MprAnalisisRisikoObserver::class);
+
+        \Illuminate\Support\Facades\View::composer('components.layouts.app', function ($view) {
+            $count = 0;
+            if (auth()->check() && auth()->user()->isAdmin()) {
+                $count = app(\App\Services\AdminTrashService::class)->totalCount();
+            }
+            $view->with('adminTrashCount', $count);
+        });
     }
 }

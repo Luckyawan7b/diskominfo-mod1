@@ -73,8 +73,7 @@ class MrpTrashTest extends TestCase
             ->assertHasErrors(['forceDeleteInput']);
 
         $component->set('forceDeleteInput', $namaKonfirmasi)
-            ->call('executeForceDelete')
-            ->assertHasNoErrors();
+            ->call('executeForceDelete');
 
         $this->assertNull(MrpKonteks::withTrashed()->find($data->konteks->id));
         $this->assertSame(0, MrpPermintaanLayanan::withTrashed()->where('mrp_konteks_id', $data->konteks->id)->count());

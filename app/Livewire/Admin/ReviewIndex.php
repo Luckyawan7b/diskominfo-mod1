@@ -17,6 +17,12 @@ class ReviewIndex extends Component
     public string $search = '';
     public string $filterDinas = '';
 
+    public function resetFilters(): void
+    {
+        $this->search = '';
+        $this->filterDinas = '';
+    }
+
     public function render()
     {
         $query = Layanan::with('creator')
@@ -43,7 +49,6 @@ class ReviewIndex extends Component
             'layananList' => $layananList,
             'dinasList'   => $dinasList,
             'breadcrumb'  => [
-                'Admin'      => null,
                 'Monitoring' => null,
             ],
         ]);

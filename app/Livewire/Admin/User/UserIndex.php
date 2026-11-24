@@ -111,6 +111,7 @@ class UserIndex extends Component
         $user = User::findOrFail($id);
         $user->delete();
         session()->flash('success', 'User berhasil dihapus.');
+        $this->dispatch('trash-count-updated', count: app(\App\Services\AdminTrashService::class)->totalCount());
     }
 
     public function render()
@@ -131,7 +132,6 @@ class UserIndex extends Component
             'users'      => $users,
             'roles'      => Role::all(),
             'breadcrumb' => [
-                'Admin'       => null,
                 'Kelola User' => null,
             ],
         ]);
