@@ -2,20 +2,20 @@
 
 namespace App\Livewire;
 
-use App\Livewire\Konteks\KonteksIndex;
 use App\Models\Layanan;
-use App\Models\MkbKonteks;
-use App\Models\MrKonteks;
-use App\Models\MpnKonteks;
-use App\Models\MprKonteks;
-use App\Models\MrpKonteks;
+use App\Services\LayananProgresService;
+use App\Services\NotifikasiKelengkapanService;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Layout('components.layouts.hub')]
 class Dashboard extends Component
 {
     public Layanan $layanan;
+
+    #[Url(as: 'tahun')]
+    public int $tahun = 0;
 
     public function mount(Layanan $layanan): void
     {
@@ -27,6 +27,14 @@ class Dashboard extends Component
         }
 
         $this->layanan = $layanan;
+        $this->tahun = LayananProgresService::resolveTahunAktif($this->tahun ?: null);
+        session(['active_tahun_penilaian' => $this->tahun]);
+    }
+
+    public function updatedTahun(mixed $value): void
+    {
+        $this->tahun = LayananProgresService::resolveTahunAktif((int) $value ?: null);
+        session(['active_tahun_penilaian' => $this->tahun]);
     }
 
     /**
@@ -34,7 +42,10 @@ class Dashboard extends Component
      */
     public function openModulMR(): void
     {
-        session(['active_layanan_id' => $this->layanan->id]);
+        session([
+            'active_layanan_id' => $this->layanan->id,
+            'active_tahun_penilaian' => $this->tahun,
+        ]);
         $this->redirect(route('konteks.index'), navigate: true);
     }
 
@@ -43,7 +54,10 @@ class Dashboard extends Component
      */
     public function openModulMPN(): void
     {
-        session(['active_layanan_id' => $this->layanan->id]);
+        session([
+            'active_layanan_id' => $this->layanan->id,
+            'active_tahun_penilaian' => $this->tahun,
+        ]);
         $this->redirect(route('konteks-mpn.index'), navigate: true);
     }
 
@@ -52,7 +66,10 @@ class Dashboard extends Component
      */
     public function openModulMPR(): void
     {
-        session(['active_layanan_id' => $this->layanan->id]);
+        session([
+            'active_layanan_id' => $this->layanan->id,
+            'active_tahun_penilaian' => $this->tahun,
+        ]);
         $this->redirect(route('konteks-mpr.index'), navigate: true);
     }
 
@@ -61,7 +78,10 @@ class Dashboard extends Component
      */
     public function openModulMKB(): void
     {
-        session(['active_layanan_id' => $this->layanan->id]);
+        session([
+            'active_layanan_id' => $this->layanan->id,
+            'active_tahun_penilaian' => $this->tahun,
+        ]);
         $this->redirect(route('konteks-mkb.index'), navigate: true);
     }
 
@@ -70,89 +90,110 @@ class Dashboard extends Component
      */
     public function openModulMRP(): void
     {
-        session(['active_layanan_id' => $this->layanan->id]);
+        session([
+            'active_layanan_id' => $this->layanan->id,
+            'active_tahun_penilaian' => $this->tahun,
+        ]);
         $this->redirect(route('konteks-mrp.index'), navigate: true);
     }
 
     public function render()
     {
-        $user    = auth()->user();
         $layanan = $this->layanan;
+        $tahunAktif = LayananProgresService::resolveTahunAktif($this->tahun ?: null);
 
-        $mrKonteks = MrKonteks::where('layanan_id', $layanan->id)->first();
-        $mpnKonteks = MpnKonteks::where('layanan_id', $layanan->id)->first();
-        $mprKonteks = MprKonteks::where('layanan_id', $layanan->id)->first();
-        $mkbKonteks = MkbKonteks::where('layanan_id', $layanan->id)->first();
-        $mrpKonteks = MrpKonteks::where('layanan_id', $layanan->id)->first();
+        $progresService = app(LayananProgresService::class);
+        $progres = $progresService->untukLayanan($layanan, $tahunAktif);
+        $daftarTahun = $progresService->daftarTahunTersedia($layanan);
 
-        $mrBadgeCount = 0; // Replace with actual logic for MR if needed
-        $mpnBadgeCount = 0;
-        // $mpnBadgeCount = $mpnKonteks ? $mpnKonteks->pengetahuan()->where('apakah_terdokumentasi', false)->count() : 0;
+        if (! in_array($tahunAktif, $daftarTahun, true)) {
+            $daftarTahun[] = $tahunAktif;
+            rsort($daftarTahun);
+        }
+
+        $urgensi = app(NotifikasiKelengkapanService::class)->hitungUrgensi($tahunAktif);
 
         return view('livewire.dashboard', [
-            'layanan'    => $layanan,
-            'modules'    => $this->getModules($layanan, $mrKonteks, $mpnKonteks, $mprKonteks, $mkbKonteks, $mrpKonteks, $mrBadgeCount, $mpnBadgeCount),
+            'layanan' => $layanan,
+            'tahunAktif' => $tahunAktif,
+            'tahunBerjalan' => (int) date('Y'),
+            'daftarTahun' => $daftarTahun,
+            'progres' => $progres,
+            'urgensi' => $urgensi,
+            'modules' => $this->getModules($progres),
         ]);
     }
 
-    private function getModules(Layanan $layanan, ?MrKonteks $mrKonteks, ?MpnKonteks $mpnKonteks, ?MprKonteks $mprKonteks, ?MkbKonteks $mkbKonteks, ?MrpKonteks $mrpKonteks, int $mrBadgeCount, int $mpnBadgeCount): array
+    /**
+     * @param  array<string, mixed>  $progres
+     * @return list<array<string, mixed>>
+     */
+    private function getModules(array $progres): array
     {
-        $moduleTint = ['module-1', 'module-2', 'module-3', 'module-4', 'module-5'];
+        $modul = $progres['modul'];
 
-        $items = [
-            [
-                'name'        => 'Manajemen Risiko',
+        $config = [
+            'mr' => [
+                'name' => 'Manajemen Risiko',
                 'description' => 'Identifikasi, analisis, dan penanganan risiko SPBE',
-                'icon'        => 'shield-check',
-                'route'       => null,
-                'wireAction'  => 'openModulMR',
-                'active'      => true,
-                'filled'      => (bool) $mrKonteks,
-                'tint'        => $moduleTint[0],
-                'badge_count' => $mrBadgeCount,
+                'icon' => 'shield-check',
+                'wireAction' => 'openModulMR',
+                'tint' => 'module-1',
             ],
-            [
-                'name'        => 'Manajemen Pengetahuan',
+            'mpn' => [
+                'name' => 'Manajemen Pengetahuan',
                 'description' => 'Pengelolaan dan berbagi pengetahuan organisasi',
-                'icon'        => 'book-open',
-                'route'       => null,
-                'wireAction'  => 'openModulMPN',
-                'active'      => true,
-                'filled'      => (bool) $mpnKonteks,
-                'tint'        => $moduleTint[1],
-                'badge_count' => $mpnBadgeCount,
+                'icon' => 'book-open',
+                'wireAction' => 'openModulMPN',
+                'tint' => 'module-2',
             ],
-            [
-                'name'        => 'Manajemen Perubahan',
+            'mpr' => [
+                'name' => 'Manajemen Perubahan',
                 'description' => 'Perencanaan dan pelaksanaan perubahan organisasi',
-                'icon'        => 'arrows-right-left',
-                'route'       => null,
-                'wireAction'  => 'openModulMPR',
-                'active'      => true,
-                'filled'      => (bool) $mprKonteks,
-                'tint'        => $moduleTint[2],
+                'icon' => 'arrows-right-left',
+                'wireAction' => 'openModulMPR',
+                'tint' => 'module-3',
             ],
-            [
-                'name'        => 'Manajemen Keberlangsungan',
+            'mkb' => [
+                'name' => 'Manajemen Keberlangsungan',
                 'description' => 'Jaminan kelangsungan layanan dan operasional (BCP / DRP)',
-                'icon'        => 'arrow-path',
-                'route'       => null,
-                'wireAction'  => 'openModulMKB',
-                'active'      => true,
-                'filled'      => (bool) $mkbKonteks,
-                'tint'        => $moduleTint[3],
+                'icon' => 'arrow-path',
+                'wireAction' => 'openModulMKB',
+                'tint' => 'module-4',
             ],
-            [
-                'name'        => 'Manajemen Relasi',
+            'mrp' => [
+                'name' => 'Manajemen Relasi',
                 'description' => 'Permintaan layanan, kueri, keluhan, insiden, dan manajemen masalah (MRP)',
-                'icon'        => 'users',
-                'route'       => null,
-                'wireAction'  => 'openModulMRP',
-                'active'      => true,
-                'filled'      => (bool) $mrpKonteks,
-                'tint'        => $moduleTint[4],
+                'icon' => 'users',
+                'wireAction' => 'openModulMRP',
+                'tint' => 'module-5',
             ],
         ];
+
+        $items = [];
+        foreach ($config as $key => $meta) {
+            $m = $modul[$key];
+            $items[] = [
+                'key' => $key,
+                'kode' => $m['kode'],
+                'name' => $meta['name'],
+                'description' => $meta['description'],
+                'icon' => $meta['icon'],
+                'route' => null,
+                'wireAction' => $meta['wireAction'],
+                'active' => true,
+                'filled' => $m['status'] !== LayananProgresService::STATUS_BELUM,
+                'status' => $m['status'],
+                'status_label' => $m['status_label'],
+                'persen' => $m['persen'],
+                'tahap_selesai' => $m['tahap_selesai'],
+                'total_tahap' => $m['total_tahap'],
+                'tahap_berikutnya' => $m['tahap_berikutnya'],
+                'konteks_id' => $m['konteks_id'],
+                'tint' => $meta['tint'],
+                'badge_count' => 0,
+            ];
+        }
 
         return $items;
     }

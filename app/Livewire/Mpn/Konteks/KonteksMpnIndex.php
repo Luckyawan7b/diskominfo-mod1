@@ -20,8 +20,9 @@ class KonteksMpnIndex extends Component
 
     public function mount(?Layanan $layanan = null): void
     {
-        $this->newTahun            = (int) date('Y');
-        $this->newTahunPelaksanaan = (int) date('Y');
+        $tahunDefault = \App\Services\LayananProgresService::resolveTahunAktif();
+        $this->newTahun            = $tahunDefault;
+        $this->newTahunPelaksanaan = $tahunDefault;
 
         $user = auth()->user();
 

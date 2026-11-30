@@ -72,6 +72,16 @@ class Layanan extends Model
         return $this->hasMany(MrKonteks::class, 'layanan_id');
     }
 
+    public function mpnKonteksHistory()
+    {
+        return $this->hasMany(MpnKonteks::class, 'layanan_id');
+    }
+
+    public function mprKonteksHistory()
+    {
+        return $this->hasMany(MprKonteks::class, 'layanan_id');
+    }
+
     public function mkbKonteksHistory()
     {
         return $this->hasMany(MkbKonteks::class, 'layanan_id');

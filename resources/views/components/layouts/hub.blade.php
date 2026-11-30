@@ -44,6 +44,9 @@
                         @endif
                     </p>
                 </div>
+                @auth
+                    <livewire:components.notifikasi-bell />
+                @endauth
                 <button
                     type="button"
                     id="theme-toggle-hub"

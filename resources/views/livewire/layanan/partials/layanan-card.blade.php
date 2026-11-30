@@ -1,14 +1,4 @@
 @php
-    // Hitung progres 5 modul: saat ini MR, MPN, dan MPR yang sudah ada
-    $totalModul     = 5;
-    $modulFilled    = [
-        'MR'  => ($layanan->mr_konteks_count ?? 0) > 0,
-        'MPN' => ($layanan->mpn_konteks_count ?? 0) > 0,
-        'MPR' => ($layanan->mpr_konteks_count ?? 0) > 0,
-    ];
-    $modulTerisi    = collect($modulFilled)->filter()->count();
-    $progressPersen = ($modulTerisi / $totalModul) * 100;
-
     $statusLabel = match($layanan->status_layanan) {
         'berjalan'     => ['label' => 'Berjalan',     'class' => 'bg-success-bg text-success border-success/20'],
         'direncanakan' => ['label' => 'Direncanakan', 'class' => 'bg-info-bg text-info border-info/20'],
@@ -58,41 +48,12 @@
         <p class="text-sm text-muted italic">Belum ada deskripsi layanan.</p>
     @endif
 
-    {{-- Progress 5 Modul --}}
-    <div>
-        <div class="flex items-center justify-between text-xs mb-1.5">
-            <span class="text-muted">Progres Pengisian Modul</span>
-            <span class="font-semibold {{ $modulTerisi > 0 ? 'text-accent' : 'text-muted' }}">
-                {{ $modulTerisi }}/{{ $totalModul }} modul
-            </span>
-        </div>
-        <div class="h-1.5 rounded-full bg-border">
-            <div class="h-1.5 rounded-full bg-accent transition-all duration-500"
-                 style="width: {{ $progressPersen }}%"></div>
-        </div>
-        {{-- Mini status indikator 5 modul --}}
-        <div class="flex items-center gap-1.5 mt-2">
-            @php
-                $modulList = [
-                    ['label' => 'MR', 'filled' => $modulFilled['MR']],
-                    ['label' => 'MPN', 'filled' => $modulFilled['MPN']],
-                    ['label' => 'MPR', 'filled' => $modulFilled['MPR']],
-                    ['label' => 'MK', 'filled' => false],
-                    ['label' => 'MRL', 'filled' => false],
-                ];
-            @endphp
-            @foreach($modulList as $m)
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold {{ $m['filled'] ? 'bg-primary/20 text-primary' : 'bg-surface-soft text-muted' }}">
-                    {{ $m['label'] }}
-                </span>
-            @endforeach
-            <span class="text-[10px] text-muted ml-1">MR = Risiko · MPN = Pengetahuan · MPR = Perubahan</span>
-        </div>
-    </div>
+    {{-- Progress 5 Modul (Single Source of Truth per Tahun Penilaian) --}}
+    <x-layanan-progres-bar :progres="$progres" />
 
     {{-- Actions --}}
-    <div class="flex items-center gap-2 pt-2 border-t border-border">
-        <a href="{{ route('layanan.dashboard', $layanan) }}"
+    <div class="flex items-center gap-2 pt-2 border-t border-border mt-auto">
+        <a href="{{ route('layanan.dashboard', ['layanan' => $layanan, 'tahun' => $tahun]) }}"
            class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary/10 border border-primary/20 text-sm font-medium text-primary hover:bg-primary/20 transition-colors">
             Buka 5 Modul
             <svg class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">

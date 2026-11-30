@@ -499,6 +499,9 @@
                     <p class="text-xs text-topbar-muted">{{ auth()->user()->role->label }}</p>
                 </div>
                 <div class="hidden sm:block h-5 w-px bg-topbar-border"></div>
+                @auth
+                    <livewire:components.notifikasi-bell />
+                @endauth
                 <button
                     type="button"
                     id="theme-toggle-app"

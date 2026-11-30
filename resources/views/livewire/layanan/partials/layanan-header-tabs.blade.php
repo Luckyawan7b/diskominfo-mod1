@@ -48,7 +48,7 @@
 
     {{-- GitHub-style Horizontal Tabs --}}
     <div class="mt-6 border-b border-border flex items-center gap-1 overflow-x-auto">
-        <a href="{{ route('layanan.dashboard', $layanan) }}"
+        <a href="{{ isset($tahunAktif) ? route('layanan.dashboard', ['layanan' => $layanan, 'tahun' => $tahunAktif]) : route('layanan.dashboard', $layanan) }}"
            wire:navigate
            class="inline-flex items-center gap-2 px-4 py-2.5 border-b-2 text-sm font-medium transition-colors whitespace-nowrap {{ $currentTab === 'modul' ? 'border-primary text-primary font-semibold' : 'border-transparent text-muted hover:text-text hover:border-border-strong' }}">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

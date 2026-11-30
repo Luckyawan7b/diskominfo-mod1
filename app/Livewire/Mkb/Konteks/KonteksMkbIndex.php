@@ -29,7 +29,7 @@ class KonteksMkbIndex extends Component
 
     public function mount(?Layanan $layanan = null): void
     {
-        $this->newTahun = (int) date('Y');
+        $this->newTahun = \App\Services\LayananProgresService::resolveTahunAktif();
 
         $user = auth()->user();
 
