@@ -19,6 +19,7 @@ class MrPemantauanRisiko extends Model
         'tahun',
         'hasil_pelaksanaan',
         'data_dukung_catatan',
+        'link_bukti_dukung',
         'created_by',
     ];
 

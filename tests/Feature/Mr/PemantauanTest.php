@@ -79,4 +79,56 @@ class PemantauanTest extends TestCase
             ->call('savePemantauan')
             ->assertStatus(403);
     }
+
+    /**
+     * Statement: savePemantauan() menyimpan link_bukti_dukung (tautan Drive) tanpa membuat record mr_lampiran.
+     */
+    public function test_simpan_pemantauan_dengan_link_bukti_dukung(): void
+    {
+        ['operator' => $operator, 'konteks' => $konteks, 'risiko' => $risiko] = $this->buatSetup();
+        $this->actingAs($operator);
+
+        $link = 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view';
+
+        Livewire::test(PemantauanForm::class, ['konteks' => $konteks])
+            ->set('selectedRisikoId', $risiko->id)
+            ->set('periode', 'semester_2')
+            ->set('tahun', date('Y'))
+            ->set('hasil_pelaksanaan', 'Mitigasi selesai dengan dokumen di Drive')
+            ->set('link_bukti_dukung', "  {$link}  ")
+            ->call('savePemantauan')
+            ->assertHasNoErrors()
+            ->assertSet('link_bukti_dukung', '')
+            ->assertSee($link);
+
+        $this->assertDatabaseHas('mr_pemantauan_risiko', [
+            'mr_risiko_id'      => $risiko->id,
+            'periode'           => 'semester_2',
+            'link_bukti_dukung' => $link,
+        ]);
+
+        $this->assertDatabaseCount('mr_lampiran', 0);
+    }
+
+    /**
+     * Branch: link_bukti_dukung harus berupa URL http/https yang valid.
+     */
+    public function test_validasi_link_bukti_dukung_harus_berupa_url_http_atau_https(): void
+    {
+        ['operator' => $operator, 'konteks' => $konteks, 'risiko' => $risiko] = $this->buatSetup();
+        $this->actingAs($operator);
+
+        foreach (['bukan-url-valid', 'javascript:alert(1)'] as $invalidLink) {
+            Livewire::test(PemantauanForm::class, ['konteks' => $konteks])
+                ->set('selectedRisikoId', $risiko->id)
+                ->set('periode', 'semester_1')
+                ->set('tahun', date('Y'))
+                ->set('hasil_pelaksanaan', 'Hasil monitoring')
+                ->set('link_bukti_dukung', $invalidLink)
+                ->call('savePemantauan')
+                ->assertHasErrors(['link_bukti_dukung']);
+        }
+
+        $this->assertDatabaseCount('mr_pemantauan_risiko', 0);
+    }
 }

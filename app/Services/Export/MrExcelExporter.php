@@ -521,7 +521,7 @@ class MrExcelExporter implements KonteksExcelExporter
             'Periode Semester',
             'Hasil Pelaksanaan Perlakuan',
             'Data Dukung / Catatan',
-            'Lampiran Bukti Dukung',
+            'Link Bukti Dukung',
         ];
 
         $baris = ExcelStyleHelper::tulisHeaderTabel($sheet, $baris, $headers);
@@ -545,7 +545,21 @@ class MrExcelExporter implements KonteksExcelExporter
                 $sheet->setCellValue("F{$baris}", $labelPeriode);
                 $sheet->setCellValue("G{$baris}", $pantau->hasil_pelaksanaan ?: '-');
                 $sheet->setCellValue("H{$baris}", $pantau->data_dukung_catatan ?: '-');
-                ExcelStyleHelper::tulisSelLampiran($sheet, "I{$baris}", $pantau->lampiran);
+
+                if ($pantau->link_bukti_dukung && $pantau->lampiran->isEmpty()) {
+                    ExcelStyleHelper::setSelHyperlink($sheet, "I{$baris}", $pantau->link_bukti_dukung, $pantau->link_bukti_dukung);
+                } elseif ($pantau->link_bukti_dukung && $pantau->lampiran->isNotEmpty()) {
+                    $barisLampiran = [$pantau->link_bukti_dukung];
+                    foreach ($pantau->lampiran as $lampiran) {
+                        $urlLampiran = $lampiran->path_file ? url('storage/'.ltrim($lampiran->path_file, '/')) : null;
+                        $barisLampiran[] = ($lampiran->nama_file ?: 'Lampiran').($urlLampiran ? " ({$urlLampiran})" : '');
+                    }
+                    ExcelStyleHelper::setSelHyperlink($sheet, "I{$baris}", implode("\n", $barisLampiran), $pantau->link_bukti_dukung);
+                } elseif ($pantau->lampiran->isNotEmpty()) {
+                    ExcelStyleHelper::tulisSelLampiran($sheet, "I{$baris}", $pantau->lampiran);
+                } else {
+                    $sheet->setCellValue("I{$baris}", '-');
+                }
 
                 $sheet->getStyle("A{$baris}:B{$baris}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
                 $sheet->getStyle("E{$baris}:F{$baris}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);

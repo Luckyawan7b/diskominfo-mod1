@@ -7,13 +7,10 @@ use App\Models\MrPemantauanRisiko;
 use App\Models\MrRisiko;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
-use Livewire\WithFileUploads;
 
 #[Layout('components.layouts.app')]
 class PemantauanForm extends Component
 {
-    use WithFileUploads;
-
     public MrKonteks $konteks;
     public ?int $selectedRisikoId = null;
 
@@ -21,7 +18,7 @@ class PemantauanForm extends Component
     public int $tahun = 2026;
     public string $hasil_pelaksanaan = '';
     public string $data_dukung_catatan = '';
-    public $file_bukti = null;
+    public string $link_bukti_dukung = '';
 
     public function mount(MrKonteks $konteks): void
     {
@@ -39,36 +36,30 @@ class PemantauanForm extends Component
             abort(403, 'Admin hanya memiliki akses lihat (read-only).');
         }
 
+        $this->link_bukti_dukung = trim($this->link_bukti_dukung);
+
         $this->validate([
             'selectedRisikoId'  => 'required|exists:mr_risiko,id',
             'periode'           => 'required|string',
             'tahun'             => 'required|integer',
             'hasil_pelaksanaan' => 'required|string',
-            'file_bukti'        => 'nullable|file|max:10240', // max 10MB
+            'link_bukti_dukung' => 'nullable|url:http,https|max:2048',
+        ], [
+            'link_bukti_dukung.url' => 'Link bukti dukung harus berupa tautan URL yang valid (diawali http:// atau https://).',
+            'link_bukti_dukung.max' => 'Link bukti dukung maksimal 2048 karakter.',
         ]);
 
-        $pemantauan = MrPemantauanRisiko::create([
+        MrPemantauanRisiko::create([
             'mr_risiko_id'        => $this->selectedRisikoId,
             'periode'             => $this->periode,
             'tahun'               => $this->tahun,
             'hasil_pelaksanaan'   => $this->hasil_pelaksanaan,
             'data_dukung_catatan' => $this->data_dukung_catatan,
+            'link_bukti_dukung'   => filled($this->link_bukti_dukung) ? $this->link_bukti_dukung : null,
             'created_by'          => auth()->id(),
         ]);
 
-        if ($this->file_bukti) {
-            $path = $this->file_bukti->store('lampiran', 'public');
-            $pemantauan->lampiran()->create([
-                'nama_file'   => $this->file_bukti->getClientOriginalName(),
-                'path_file'   => $path,
-                'mime_type'   => $this->file_bukti->getMimeType(),
-                'ukuran_kb'   => round($this->file_bukti->getSize() / 1024),
-                'uploaded_by' => auth()->id(),
-            ]);
-            $this->file_bukti = null;
-        }
-
-        $this->reset(['hasil_pelaksanaan', 'data_dukung_catatan']);
+        $this->reset(['hasil_pelaksanaan', 'data_dukung_catatan', 'link_bukti_dukung']);
         session()->flash('success', 'Catatan pemantauan berhasil ditambahkan.');
     }
 

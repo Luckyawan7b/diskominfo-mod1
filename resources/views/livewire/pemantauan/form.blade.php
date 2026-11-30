@@ -120,9 +120,12 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-medium text-slate-300 mb-1">Upload File Bukti Dukung (PDF, JPG, PNG, DOCX max 10MB)</label>
-                                <input wire:model="file_bukti" type="file" class="w-full text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-700 file:text-slate-200 hover:file:bg-slate-600 cursor-pointer">
-                                <div wire:loading wire:target="file_bukti" class="text-xs text-emerald-400 mt-1">Mengunggah file...</div>
+                                <label class="block text-xs font-medium text-text mb-1">Link Bukti Dukung (Google Drive / Tautan Eksternal)</label>
+                                <input wire:model="link_bukti_dukung" type="url" maxlength="2048"
+                                    class="w-full rounded-lg border border-border bg-field px-3 py-2 text-text text-sm focus:ring-2 focus:ring-accent focus:outline-none"
+                                    placeholder="Contoh: https://drive.google.com/file/d/... atau tautan dokumen lainnya">
+                                <p class="mt-1 text-[11px] text-muted">Masukkan tautan Google Drive atau penyimpanan cloud lainnya. Pastikan akses tautan dapat dibuka oleh penilai.</p>
+                                @error('link_bukti_dukung') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                             </div>
 
                             <div class="flex justify-end">
@@ -167,14 +170,21 @@
                                     <p class="text-xs text-muted italic">Catatan: {{ $p->data_dukung_catatan }}</p>
                                 @endif
 
-                                {{-- Lampiran Files --}}
-                                @if($p->lampiran->isNotEmpty())
+                                {{-- Bukti Dukung (Link & Lampiran Lama) --}}
+                                @if($p->link_bukti_dukung || $p->lampiran->isNotEmpty())
                                     <div class="pt-2 flex flex-wrap gap-2">
+                                        @if($p->link_bukti_dukung)
+                                            <a href="{{ $p->link_bukti_dukung }}" target="_blank" rel="noopener noreferrer" title="{{ $p->link_bukti_dukung }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface border border-border text-xs text-accent hover:text-text-strong hover:border-border-strong transition-colors max-w-full">
+                                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                                                <span class="truncate max-w-xs sm:max-w-md">{{ $p->link_bukti_dukung }}</span>
+                                                <svg class="w-3 h-3 shrink-0 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                            </a>
+                                        @endif
                                         @foreach($p->lampiran as $file)
-                                            <a href="{{ asset('storage/' . $file->path_file) }}" target="_blank" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface border border-border text-xs text-text hover:text-text-strong hover:border-border-strong transition-colors">
+                                            <a href="{{ asset('storage/' . $file->path_file) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface border border-border text-xs text-text hover:text-text-strong hover:border-border-strong transition-colors">
                                                 <svg class="w-3.5 h-3.5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
                                                 <span>{{ $file->nama_file }}</span>
-                                                <span class="text-[10px] text-slate-500">({{ $file->ukuran_kb }} KB)</span>
+                                                <span class="text-[10px] text-muted">({{ $file->ukuran_kb }} KB)</span>
                                             </a>
                                         @endforeach
                                     </div>

@@ -153,12 +153,22 @@ class MrExcelExportTest extends TestCase
             'tahun' => 2026,
             'hasil_pelaksanaan' => 'UPS cadangan telah terpasang dan diuji coba',
             'data_dukung_catatan' => 'Berita acara instalasi BAST-09',
+            'link_bukti_dukung' => 'https://drive.google.com/file/d/bast-ups-2026/view',
+            'created_by' => $operator->id,
+        ]);
+
+        $pemantauanLegacy = MrPemantauanRisiko::create([
+            'mr_risiko_id' => $risiko->id,
+            'periode' => 'semester_2',
+            'tahun' => 2026,
+            'hasil_pelaksanaan' => 'Evaluasi lanjutan UPS dan genset',
+            'data_dukung_catatan' => 'Lampiran berkas lama',
             'created_by' => $operator->id,
         ]);
 
         MrLampiran::create([
             'lampirable_type' => MrPemantauanRisiko::class,
-            'lampirable_id' => $pemantauan->id,
+            'lampirable_id' => $pemantauanLegacy->id,
             'nama_file' => 'BAST_UPS.pdf',
             'path_file' => 'lampiran/bast_ups.pdf',
             'mime_type' => 'application/pdf',
@@ -218,7 +228,10 @@ class MrExcelExportTest extends TestCase
         // Verifikasi isi Sheet 5 (Pemantauan Risiko)
         $sheet5 = $spreadsheet->getSheet(4);
         $this->assertSame('Semester 1', $sheet5->getCell('F10')->getValue());
-        $this->assertSame('BAST_UPS.pdf', $sheet5->getCell('I10')->getValue());
+        $this->assertSame('https://drive.google.com/file/d/bast-ups-2026/view', $sheet5->getCell('I10')->getValue());
+        $this->assertSame('https://drive.google.com/file/d/bast-ups-2026/view', $sheet5->getCell('I10')->getHyperlink()->getUrl());
+        $this->assertSame('Semester 2', $sheet5->getCell('F11')->getValue());
+        $this->assertSame('BAST_UPS.pdf', $sheet5->getCell('I11')->getValue());
 
         $spreadsheet->disconnectWorksheets();
 

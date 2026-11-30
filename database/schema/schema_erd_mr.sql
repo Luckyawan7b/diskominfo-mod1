@@ -265,6 +265,7 @@ create table mr_pemantauan_risiko (
     tahun number(4,0) not null,
     hasil_pelaksanaan varchar2(4000 char),
     data_dukung_catatan varchar2(4000 char),
+    link_bukti_dukung varchar2(2048 char),
     created_by number,
     created_at timestamp default systimestamp,
     updated_at timestamp,
