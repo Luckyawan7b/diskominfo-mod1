@@ -74,4 +74,13 @@ class MrpKueriFactory extends Factory
             'apakah_insiden' => true,
         ]);
     }
+
+    public function tahun(int $tahun = 2025): static
+    {
+        return $this->state(fn (array $attrs) => [
+            'waktu_masuk'   => "{$tahun}-03-05 09:10:00",
+            'waktu_update'  => $attrs['waktu_update'] !== null ? "{$tahun}-03-05 14:10:00" : null,
+            'waktu_selesai' => $attrs['waktu_selesai'] !== null ? "{$tahun}-03-05 14:10:00" : null,
+        ]);
+    }
 }

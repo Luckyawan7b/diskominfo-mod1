@@ -184,20 +184,20 @@ class MkbBackendTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertDatabaseCount('ref_kriteria_bia', 30);
-        $this->assertDatabaseHas('mkb_konteks', [
-            'id_layanan_prioritas' => 'LDP-DISKOMINFO-001',
-            'tahun_penilaian' => 2025,
-        ]);
-        $this->assertDatabaseHas('mkb_kritikalitas', [
-            'total_nilai' => 101.20,
-            'persentase_nilai' => 70.28,
-            'kesimpulan' => 'DRP',
-        ]);
-        $this->assertDatabaseCount('mkb_kritikalitas_detail', 30);
-        $this->assertDatabaseCount('mkb_analisis_dampak', 3);
-        $this->assertDatabaseCount('mkb_strategi_pemulihan', 3);
-        $this->assertDatabaseCount('mkb_uji_coba', 3);
-        $this->assertDatabaseCount('mkb_uji_coba_langkah', 6);
-        $this->assertDatabaseCount('mkb_evaluasi', 3);
+
+        $konteks = MkbKonteks::where('id_layanan_prioritas', 'LDP-DISKOMINFO-001')
+            ->where('tahun_penilaian', 2025)
+            ->firstOrFail();
+
+        $this->assertNotNull($konteks->kritikalitas);
+        $this->assertEquals(101.20, (float) $konteks->kritikalitas->total_nilai);
+        $this->assertEquals(70.28, (float) $konteks->kritikalitas->persentase_nilai);
+        $this->assertSame('DRP', $konteks->kritikalitas->kesimpulan);
+        $this->assertSame(30, $konteks->kritikalitas->details()->count());
+        $this->assertSame(3, $konteks->analisisDampak()->count());
+        $this->assertSame(3, $konteks->strategiPemulihan()->count());
+        $this->assertSame(3, $konteks->ujiCoba()->count());
+        $this->assertSame(6, $konteks->ujiCoba->sum(fn ($u) => $u->langkah()->count()));
+        $this->assertSame(3, $konteks->evaluasi()->count());
     }
 }

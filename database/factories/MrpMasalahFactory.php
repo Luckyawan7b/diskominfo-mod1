@@ -31,4 +31,11 @@ class MrpMasalahFactory extends Factory
             'updated_by'                  => null,
         ];
     }
+
+    public function tahun(int $tahun = 2025): static
+    {
+        return $this->state(fn () => [
+            'target_waktu_selesai' => "{$tahun}-04-15",
+        ]);
+    }
 }

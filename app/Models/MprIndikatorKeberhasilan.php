@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MprIndikatorKeberhasilan extends Model
 {
+    use HasFactory;
     protected $table = 'mpr_indikator_keberhasilan';
 
     protected $fillable = [

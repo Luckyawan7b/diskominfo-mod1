@@ -32,6 +32,11 @@ class MprPerubahanFactory extends Factory
         ];
     }
 
+    public function klasifikasiNormal(): static
+    {
+        return $this->state(fn () => ['ref_klasifikasi_perubahan_id' => $this->klasifikasi('Normal', true, true)]);
+    }
+
     public function klasifikasiStandard(): static
     {
         return $this->state(fn () => ['ref_klasifikasi_perubahan_id' => $this->klasifikasi('Standard', false, false)]);
@@ -42,6 +47,11 @@ class MprPerubahanFactory extends Factory
         return $this->state(fn () => ['ref_klasifikasi_perubahan_id' => $this->klasifikasi('Emergency', true, true)]);
     }
 
+    public function lingkupTeknis(): static
+    {
+        return $this->state(fn () => ['ref_lingkup_perubahan_id' => $this->lingkup('Teknis', true, false)]);
+    }
+
     public function lingkupOrganisasi(): static
     {
         return $this->state(fn () => ['ref_lingkup_perubahan_id' => $this->lingkup('Organisasi', false, true)]);
@@ -50,6 +60,13 @@ class MprPerubahanFactory extends Factory
     public function lingkupTeknisOrganisasi(): static
     {
         return $this->state(fn () => ['ref_lingkup_perubahan_id' => $this->lingkup('Teknis & Organisasi', true, true)]);
+    }
+
+    public function tahun(int $tahun = 2025): static
+    {
+        return $this->state(fn () => [
+            'id_perubahan' => 'MPR-TEST-' . $tahun . '-' . fake()->unique()->numerify('######'),
+        ]);
     }
 
     private function klasifikasi(string $nama, bool $dampak, bool $persetujuan): int

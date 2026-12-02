@@ -37,4 +37,12 @@ class MprKonteksFactory extends Factory
             'nama_instansi' => $user->nama_dinas ?? 'Dinas Kominfo Test',
         ]);
     }
+
+    public function tahun(int $tahun = 2025): static
+    {
+        return $this->state(fn () => [
+            'tahun_penilaian'     => $tahun,
+            'periode_perencanaan' => 'Jan–Des ' . $tahun,
+        ]);
+    }
 }

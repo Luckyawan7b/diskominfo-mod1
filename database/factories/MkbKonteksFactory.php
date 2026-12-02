@@ -47,4 +47,9 @@ class MkbKonteksFactory extends Factory
             'deskripsi_layanan' => $layanan->deskripsi_layanan,
         ]);
     }
+
+    public function tahun(int $tahun = 2025): static
+    {
+        return $this->state(fn () => ['tahun_penilaian' => $tahun]);
+    }
 }

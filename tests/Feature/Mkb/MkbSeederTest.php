@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Mkb;
 
+use App\Models\MkbKonteks;
 use App\Models\RefKriteriaBia;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\RefKriteriaBiaSeeder;
@@ -58,20 +59,38 @@ class MkbSeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertDatabaseCount('ref_kriteria_bia', 30);
-        $this->assertDatabaseHas('mkb_konteks', [
-            'id_layanan_prioritas' => 'LDP-DISKOMINFO-001',
-            'tahun_penilaian' => 2025,
-        ]);
-        $this->assertDatabaseHas('mkb_kritikalitas', [
-            'total_nilai' => 101.20,
-            'persentase_nilai' => 70.28,
-            'kesimpulan' => 'DRP',
-        ]);
-        $this->assertDatabaseCount('mkb_kritikalitas_detail', 30);
-        $this->assertDatabaseCount('mkb_analisis_dampak', 3);
-        $this->assertDatabaseCount('mkb_strategi_pemulihan', 3);
-        $this->assertDatabaseCount('mkb_uji_coba', 3);
-        $this->assertDatabaseCount('mkb_uji_coba_langkah', 6);
-        $this->assertDatabaseCount('mkb_evaluasi', 3);
+
+        $konteksDrp = MkbKonteks::where('id_layanan_prioritas', 'LDP-DISKOMINFO-001')
+            ->where('tahun_penilaian', 2025)
+            ->firstOrFail();
+
+        $this->assertNotNull($konteksDrp->kritikalitas);
+        $this->assertEquals(101.20, (float) $konteksDrp->kritikalitas->total_nilai);
+        $this->assertEquals(70.28, (float) $konteksDrp->kritikalitas->persentase_nilai);
+        $this->assertSame('DRP', $konteksDrp->kritikalitas->kesimpulan);
+        $this->assertSame(30, $konteksDrp->kritikalitas->details()->count());
+        $this->assertSame(3, $konteksDrp->analisisDampak()->count());
+        $this->assertSame(3, $konteksDrp->strategiPemulihan()->count());
+        $this->assertSame(3, $konteksDrp->ujiCoba()->count());
+        $this->assertSame(6, $konteksDrp->ujiCoba->sum(fn ($u) => $u->langkah()->count()));
+        $this->assertSame(3, $konteksDrp->evaluasi()->count());
+
+        $konteksBcp = MkbKonteks::where('id_layanan_prioritas', 'LDP-BAPPEDA-001')
+            ->where('tahun_penilaian', 2025)
+            ->firstOrFail();
+
+        $this->assertSame('BCP', $konteksBcp->kritikalitas?->kesimpulan);
+        $this->assertSame(30, $konteksBcp->kritikalitas?->details()->count());
+        $this->assertSame(2, $konteksBcp->analisisDampak()->count());
+        $this->assertSame(2, $konteksBcp->strategiPemulihan()->count());
+        $this->assertSame(2, $konteksBcp->ujiCoba()->count());
+        $this->assertSame(2, $konteksBcp->evaluasi()->count());
+
+        $konteksSebagian = MkbKonteks::where('id_layanan_prioritas', 'LDP-DINKES-001')
+            ->where('tahun_penilaian', 2025)
+            ->firstOrFail();
+
+        $this->assertNull($konteksSebagian->kritikalitas);
+        $this->assertSame(0, $konteksSebagian->analisisDampak()->count());
     }
 }

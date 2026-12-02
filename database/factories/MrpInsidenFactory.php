@@ -37,4 +37,13 @@ class MrpInsidenFactory extends Factory
             'updated_by'             => null,
         ];
     }
+
+    public function tahun(int $tahun = 2025): static
+    {
+        return $this->state(fn (array $attrs) => [
+            'waktu_terdeteksi'     => "{$tahun}-03-12 08:00:00",
+            'target_waktu_selesai' => "{$tahun}-03-12 12:00:00",
+            'waktu_selesai'        => $attrs['waktu_selesai'] !== null ? "{$tahun}-03-12 10:40:00" : null,
+        ]);
+    }
 }

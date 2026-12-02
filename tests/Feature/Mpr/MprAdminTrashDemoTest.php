@@ -105,9 +105,11 @@ class MprAdminTrashDemoTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
-        $konteks = MprKonteks::first();
-        $this->assertNotNull($konteks, 'DemoDataSeeder harus membuat MprKonteks');
-        $this->assertSame(1, $konteks->analisisPrioritas()->count());
+        $konteks = MprKonteks::whereHas('layanan', fn ($q) => $q->where('nama_layanan', \Database\Seeders\DemoDataSeeder::LAYANAN_DISKOMINFO_SATU_DATA))
+            ->where('tahun_penilaian', 2025)
+            ->first();
+        $this->assertNotNull($konteks, 'DemoDataSeeder harus membuat MprKonteks Portal Satu Data Daerah');
+        $this->assertSame(2, $konteks->analisisPrioritas()->count());
 
         $perubahan = MprPerubahan::where('id_perubahan', 'MPR-DISKOMINFO-2025-001')->first();
         $this->assertNotNull($perubahan, 'DemoDataSeeder harus membuat MprPerubahan demo');
@@ -124,5 +126,11 @@ class MprAdminTrashDemoTest extends TestCase
         $this->assertSame(1, $perubahan->pelatihan()->count());
         $this->assertNotNull($perubahan->logbook);
         $this->assertNotNull($perubahan->evaluasi);
+
+        $perubahanStandard = MprPerubahan::where('id_perubahan', 'MPR-DISKOMINFO-2025-002')->first();
+        $this->assertNotNull($perubahanStandard, 'DemoDataSeeder harus membuat MprPerubahan Standard demo');
+        $this->assertNotNull($perubahanStandard->implementasi);
+        $this->assertNotNull($perubahanStandard->logbook);
+        $this->assertNotNull($perubahanStandard->evaluasi);
     }
 }

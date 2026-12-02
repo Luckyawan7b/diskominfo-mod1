@@ -10,26 +10,29 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 /**
  * @extends Factory<MrRisiko>
  */
-class RisikoFactory extends Factory
+class MrRisikoFactory extends Factory
 {
     protected $model = MrRisiko::class;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
             'mr_konteks_id'    => MrKonteks::factory(),
-            'kode_risiko'      => strtoupper(fake()->lexify('??')) . '-R-' . fake()->numberBetween(1, 99),
-            'peristiwa_risiko' => fake()->sentence(),
+            'kode_risiko'      => 'RSK-' . strtoupper(fake()->unique()->bothify('??-###')),
+            'peristiwa_risiko' => fake()->sentence(8),
             'kategori_risiko'  => fake()->randomElement([
                 'Risiko Operasional',
                 'Risiko Keamanan Informasi',
                 'Risiko Strategis',
                 'Risiko Kepatuhan',
+            ]),
+            'penyebab'         => 'Keterbatasan kapasitas infrastruktur atau kurangnya kepatuhan terhadap SOP operasional.',
+            'dampak'           => 'Terganggunya akses layanan digital bagi pengguna dan keterlambatan pencapaian target kinerja.',
+            'area_dampak'      => fake()->randomElement([
+                'Penurunan Reputasi',
+                'Keuangan',
+                'Gangguan Terhadap Layanan Organisasi',
+                'Penurunan Kinerja',
             ]),
             'created_by'       => User::factory()->operator(),
         ];

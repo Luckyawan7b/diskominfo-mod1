@@ -30,4 +30,9 @@ class MrpKonteksFactory extends Factory
             'created_by' => $user->id,
         ]);
     }
+
+    public function tahun(int $tahun = 2025): static
+    {
+        return $this->state(fn () => ['tahun_penilaian' => $tahun]);
+    }
 }

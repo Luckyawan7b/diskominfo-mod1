@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\MprAnalisisRisiko;
 use App\Models\MprPerubahan;
+use App\Models\MrRisiko;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -36,6 +37,18 @@ class MprAnalisisRisikoFactory extends Factory
         return $this->state(fn () => [
             'level_kemungkinan' => $kemungkinan,
             'level_dampak'      => $dampak,
+        ]);
+    }
+
+    public function dariMr(MrRisiko $risiko): static
+    {
+        return $this->state(fn () => [
+            'sumber_risiko'     => 'dari_mr',
+            'mr_risiko_id'      => $risiko->id,
+            'risiko'            => $risiko->peristiwa_risiko,
+            'penyebab'          => $risiko->penyebab,
+            'level_kemungkinan' => $risiko->level_kemungkinan,
+            'level_dampak'      => $risiko->level_dampak,
         ]);
     }
 }

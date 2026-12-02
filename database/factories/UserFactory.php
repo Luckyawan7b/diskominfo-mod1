@@ -27,11 +27,15 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
+            'nama_penanggung_jawab' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
+            'no_hp' => '0812-' . fake()->numerify('####-####'),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
             'role_id' => Role::firstOrCreate(['name' => 'operator'], ['label' => 'Operator Dinas'])->id,
+            'nama_dinas' => null,
+            'alias' => null,
         ];
     }
 
@@ -67,5 +71,16 @@ class UserFactory extends Factory
 
             return ['role_id' => $role->id];
         });
+    }
+
+    /**
+     * State: set instansi OPD dan alias.
+     */
+    public function opd(string $namaDinas, string $alias): static
+    {
+        return $this->state(fn () => [
+            'nama_dinas' => $namaDinas,
+            'alias'      => $alias,
+        ]);
     }
 }

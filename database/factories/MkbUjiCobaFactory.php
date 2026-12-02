@@ -61,4 +61,11 @@ class MkbUjiCobaFactory extends Factory
             'target_rto' => $dampak->rto,
         ]);
     }
+
+    public function tahun(int $tahun = 2025): static
+    {
+        return $this->state(fn () => [
+            'tanggal_uji' => "{$tahun}-05-15",
+        ]);
+    }
 }

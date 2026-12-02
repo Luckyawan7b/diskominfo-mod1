@@ -19,48 +19,58 @@ class UserSeeder extends Seeder
         $operatorRole = Role::where('name', 'operator')->firstOrFail();
 
         // Admin
-        User::firstOrCreate(
+        User::updateOrCreate(
             ['email' => 'admin@diskominfo.test'],
             [
-                'name'       => 'Administrator',
-                'password'   => Hash::make('password'),
-                'role_id'    => $adminRole->id,
-                'nama_dinas' => 'Dinas Komunikasi dan Informatika',
-                'alias'      => 'Diskominfo',
+                'name'                  => 'Administrator',
+                'nama_penanggung_jawab' => 'Drs. Hendra Wijaya, M.Si.',
+                'no_hp'                 => '0811-2200-1001',
+                'password'              => Hash::make('password'),
+                'role_id'               => $adminRole->id,
+                'nama_dinas'            => 'Dinas Komunikasi dan Informatika',
+                'alias'                 => 'Diskominfo',
             ]
         );
 
         // Operator dinas contoh
         $dinasList = [
             [
-                'email'      => 'operator.diskominfo@diskominfo.test',
-                'name'       => 'Operator Diskominfo',
-                'nama_dinas' => 'Dinas Komunikasi dan Informatika',
-                'alias'      => 'Diskominfo',
+                'email'                 => 'operator.diskominfo@diskominfo.test',
+                'name'                  => 'Operator Diskominfo',
+                'nama_penanggung_jawab' => 'Rizky Pratama, S.Kom.',
+                'no_hp'                 => '0812-3456-7801',
+                'nama_dinas'            => 'Dinas Komunikasi dan Informatika',
+                'alias'                 => 'Diskominfo',
             ],
             [
-                'email'      => 'operator.bappeda@diskominfo.test',
-                'name'       => 'Operator Bappeda',
-                'nama_dinas' => 'Badan Perencanaan Pembangunan Daerah',
-                'alias'      => 'Bappeda',
+                'email'                 => 'operator.bappeda@diskominfo.test',
+                'name'                  => 'Operator Bappeda',
+                'nama_penanggung_jawab' => 'Dewi Anggraini, S.E., M.M.',
+                'no_hp'                 => '0813-4567-8902',
+                'nama_dinas'            => 'Badan Perencanaan Pembangunan Daerah',
+                'alias'                 => 'Bappeda',
             ],
             [
-                'email'      => 'operator.dinkes@diskominfo.test',
-                'name'       => 'Operator Dinkes',
-                'nama_dinas' => 'Dinas Kesehatan',
-                'alias'      => 'Dinkes',
+                'email'                 => 'operator.dinkes@diskominfo.test',
+                'name'                  => 'Operator Dinkes',
+                'nama_penanggung_jawab' => 'dr. Bagus Setiawan, M.Kes.',
+                'no_hp'                 => '0852-5678-9003',
+                'nama_dinas'            => 'Dinas Kesehatan',
+                'alias'                 => 'Dinkes',
             ],
         ];
 
         foreach ($dinasList as $dinas) {
-            User::firstOrCreate(
+            User::updateOrCreate(
                 ['email' => $dinas['email']],
                 [
-                    'name'       => $dinas['name'],
-                    'password'   => Hash::make('password'),
-                    'role_id'    => $operatorRole->id,
-                    'nama_dinas' => $dinas['nama_dinas'],
-                    'alias'      => $dinas['alias'],
+                    'name'                  => $dinas['name'],
+                    'nama_penanggung_jawab' => $dinas['nama_penanggung_jawab'],
+                    'no_hp'                 => $dinas['no_hp'],
+                    'password'              => Hash::make('password'),
+                    'role_id'               => $operatorRole->id,
+                    'nama_dinas'            => $dinas['nama_dinas'],
+                    'alias'                 => $dinas['alias'],
                 ]
             );
         }

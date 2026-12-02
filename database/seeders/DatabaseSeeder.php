@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
         // ── Data master (wajib, semua environment) ──────────────────────────
         $this->call([
             RoleSeeder::class,
+            RefSasaranNasionalSeeder::class,
             RefAspekPemdiSeeder::class,
             RefIndikatorPemdiSeeder::class,
             RefMetodePengolahanSeeder::class,

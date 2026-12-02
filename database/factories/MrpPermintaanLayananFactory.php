@@ -59,4 +59,12 @@ class MrpPermintaanLayananFactory extends Factory
             'pencapaian_penyelesaian' => MrpPermintaanLayanan::PENCAPAIAN_TERCAPAI,
         ]);
     }
+
+    public function tahun(int $tahun = 2025): static
+    {
+        return $this->state(fn (array $attrs) => [
+            'waktu_masuk'  => "{$tahun}-02-10 09:00:00",
+            'waktu_update' => $attrs['waktu_update'] !== null ? "{$tahun}-02-10 14:00:00" : null,
+        ]);
+    }
 }
