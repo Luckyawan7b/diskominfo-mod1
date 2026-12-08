@@ -98,9 +98,16 @@ DEMO_USER_PASSWORD=SiteraExpo2026!
 > **Catatan:**
 > - Pastikan nama referensi database di `${{MySQL.MYSQL_URL}}` cocok dengan nama kartu service MySQL Anda di kanvas Railway (secara default bernama `MySQL`).
 > - Jika Anda memakai nama lain atau ingin mengisi satu per satu, gunakan `${{MySQL.MYSQLHOST}}`, `${{MySQL.MYSQLPORT}}`, `${{MySQL.MYSQLDATABASE}}`, `${{MySQL.MYSQLUSER}}`, `${{MySQL.MYSQLPASSWORD}}`.
+> - Bila mengisi lewat form satu per satu di tab **Variables** (bukan Raw Editor), tulis nilainya **tanpa tanda kutip** (mis. `true` bukan `"true"`, `password` bukan `"password"`).
 
 3. Klik **Update Variables / Save** lalu klik **Deploy** (atau **Redeploy**).
-4. Pantau tab **Deploy Logs**: container akan otomatis melakukan migrasi database (dengan retry otomatis jika MySQL masih pemanasan), mengisi `DatabaseSeeder` (data referensi + data demo 2025 + akun demo), lalu menyalakan FrankenPHP dan lulus health check `/up`.
+4. Pantau tab **Deploy Logs**: container akan otomatis melakukan migrasi database (dengan retry otomatis jika MySQL masih pemanasan), mengisi `DatabaseSeeder` (data referensi + data demo 2025 + akun demo), menampilkan ringkasan `Database summary: ...`, lalu menyalakan FrankenPHP dan lulus health check `/up`.
+
+### Cara Reset / Migrasi Ulang Database dari Nol di Railway
+Jika sewaktu-waktu sebelum expo Anda ingin menghapus seluruh isi database Railway dan mengisi ulang data demo dari awal (misalnya untuk mereset password atau mencoba ulang seeding):
+1. Tambahkan variabel `FRESH_MIGRATE` dengan nilai `true` di tab **Variables** service Web → klik **Redeploy**.
+2. Pastikan di **Deploy Logs** muncul `Running fresh database migration` dan `Database summary: roles=..., users=4, layanans=6, seed_demo_data=true`.
+3. **PENTING:** Segera ubah `FRESH_MIGRATE` menjadi `false` atau hapus variabel tersebut setelah berhasil login agar restart container berikutnya tidak mengulang reset database.
 
 ---
 

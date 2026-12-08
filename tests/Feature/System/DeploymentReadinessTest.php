@@ -116,4 +116,18 @@ class DeploymentReadinessTest extends TestCase
             );
         }
     }
+
+    public function test_entrypoint_supports_fresh_migrate_force_seed_and_boolean_normalization(): void
+    {
+        $path = base_path('docker/entrypoint.sh');
+        $this->assertFileExists($path);
+
+        $script = (string) file_get_contents($path);
+        $this->assertStringContainsString('norm_bool()', $script);
+        $this->assertStringContainsString('FRESH_MIGRATE', $script);
+        $this->assertStringContainsString('FORCE_SEED', $script);
+        $this->assertStringContainsString('migrate:fresh --force', $script);
+        $this->assertStringContainsString('Database summary:', $script);
+        $this->assertStringNotContainsString("\r", $script);
+    }
 }

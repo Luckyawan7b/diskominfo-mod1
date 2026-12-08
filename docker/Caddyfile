@@ -1,18 +1,18 @@
 {
-    auto_https off
+	auto_https off
 
-    log {
-        level WARN
-    }
+	log {
+		level WARN
+	}
 
-    frankenphp {
-        num_threads 4
-    }
+	frankenphp {
+		num_threads 4
+	}
 }
 
 :{$PORT:8080} {
-    root * /app/public
-    encode zstd gzip
+	root * /app/public
+	encode zstd gzip
 
-    php_server
+	php_server
 }

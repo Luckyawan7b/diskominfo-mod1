@@ -50,6 +50,8 @@ class Login extends Component
 
     public function authenticate(AltchaService $altcha): void
     {
+        $this->email = trim($this->email);
+
         $this->validate(
             rules: [
                 'email' => ['required', 'email'],

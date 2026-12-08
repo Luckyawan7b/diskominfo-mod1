@@ -15,9 +15,10 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        $adminRole       = Role::where('name', 'admin')->firstOrFail();
-        $operatorRole    = Role::where('name', 'operator')->firstOrFail();
-        $defaultPassword = (string) config('app.demo_user_password', 'password');
+        $adminRole          = Role::where('name', 'admin')->firstOrFail();
+        $operatorRole       = Role::where('name', 'operator')->firstOrFail();
+        $configuredPassword = trim((string) config('app.demo_user_password', 'password'));
+        $defaultPassword    = $configuredPassword !== '' ? $configuredPassword : 'password';
 
         // Admin
         User::updateOrCreate(
