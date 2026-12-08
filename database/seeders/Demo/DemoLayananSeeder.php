@@ -218,13 +218,10 @@ class DemoLayananSeeder extends Seeder
 
         foreach ($daftarLayanan as $item) {
             $owner = $item['owner'];
-            $payload = Layanan::factory()
-                ->lengkap()
-                ->make(array_merge($item['data'], [
-                    'nama_layanan' => $item['nama_layanan'],
-                    'created_by'   => $owner->id,
-                ]))
-                ->toArray();
+            $payload = array_merge($item['data'], [
+                'nama_layanan' => $item['nama_layanan'],
+                'created_by'   => $owner->id,
+            ]);
 
             Layanan::updateOrCreate(
                 [

@@ -91,4 +91,29 @@ class DeploymentReadinessTest extends TestCase
         $this->assertSame('Dockerfile', $config['build']['dockerfilePath'] ?? null);
         $this->assertSame('/up', $config['deploy']['healthcheckPath'] ?? null);
     }
+
+    public function test_seeders_do_not_depend_on_dev_only_factories_or_faker(): void
+    {
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator(database_path('seeders'))
+        );
+
+        foreach ($iterator as $file) {
+            if (! $file->isFile() || $file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $content = (string) file_get_contents($file->getPathname());
+            $this->assertStringNotContainsString(
+                '::factory(',
+                $content,
+                "{$file->getFilename()} must not depend on model factories in --no-dev production."
+            );
+            $this->assertStringNotContainsString(
+                'fake(',
+                $content,
+                "{$file->getFilename()} must not depend on Faker helper in --no-dev production."
+            );
+        }
+    }
 }

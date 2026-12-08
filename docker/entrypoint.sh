@@ -43,9 +43,11 @@ if [ "${AUTO_SEED:-false}" = "true" ]; then
         $schema = Illuminate\Support\Facades\Schema::class;
         $db = Illuminate\Support\Facades\DB::class;
         $rolesEmpty = $schema::hasTable("roles") && $db::table("roles")->count() === 0;
+        $refEmpty = $schema::hasTable("ref_sasaran_nasional") && $db::table("ref_sasaran_nasional")->count() === 0;
         $seedDemo = (bool) config("app.seed_demo_data", false);
         $usersEmpty = $schema::hasTable("users") && $db::table("users")->count() === 0;
-        echo ($rolesEmpty || ($seedDemo && $usersEmpty)) ? "yes" : "no";
+        $layanansEmpty = $schema::hasTable("layanans") && $db::table("layanans")->count() === 0;
+        echo ($rolesEmpty || $refEmpty || ($seedDemo && ($usersEmpty || $layanansEmpty))) ? "yes" : "no";
     ')
 
     if [ "$should_seed" = "yes" ]; then
