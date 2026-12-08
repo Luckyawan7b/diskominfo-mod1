@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class MrLampiran extends Model
 {
@@ -39,5 +40,13 @@ class MrLampiran extends Model
     public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'uploaded_by');
+    }
+
+    /**
+     * URL publik berkas lampiran pada disk 'public' (mendukung driver local & S3/Backblaze B2).
+     */
+    public function getUrlAttribute(): string
+    {
+        return Storage::disk('public')->url($this->path_file);
     }
 }

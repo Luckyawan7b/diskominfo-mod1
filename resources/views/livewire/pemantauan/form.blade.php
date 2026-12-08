@@ -181,7 +181,7 @@
                                             </a>
                                         @endif
                                         @foreach($p->lampiran as $file)
-                                            <a href="{{ asset('storage/' . $file->path_file) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface border border-border text-xs text-text hover:text-text-strong hover:border-border-strong transition-colors">
+                                            <a href="{{ $file->url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface border border-border text-xs text-text hover:text-text-strong hover:border-border-strong transition-colors">
                                                 <svg class="w-3.5 h-3.5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
                                                 <span>{{ $file->nama_file }}</span>
                                                 <span class="text-[10px] text-muted">({{ $file->ukuran_kb }} KB)</span>

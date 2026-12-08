@@ -15,8 +15,9 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        $adminRole    = Role::where('name', 'admin')->firstOrFail();
-        $operatorRole = Role::where('name', 'operator')->firstOrFail();
+        $adminRole       = Role::where('name', 'admin')->firstOrFail();
+        $operatorRole    = Role::where('name', 'operator')->firstOrFail();
+        $defaultPassword = (string) config('app.demo_user_password', 'password');
 
         // Admin
         User::updateOrCreate(
@@ -25,7 +26,7 @@ class UserSeeder extends Seeder
                 'name'                  => 'Administrator',
                 'nama_penanggung_jawab' => 'Drs. Hendra Wijaya, M.Si.',
                 'no_hp'                 => '0811-2200-1001',
-                'password'              => Hash::make('password'),
+                'password'              => Hash::make($defaultPassword),
                 'role_id'               => $adminRole->id,
                 'nama_dinas'            => 'Dinas Komunikasi dan Informatika',
                 'alias'                 => 'Diskominfo',
@@ -67,7 +68,7 @@ class UserSeeder extends Seeder
                     'name'                  => $dinas['name'],
                     'nama_penanggung_jawab' => $dinas['nama_penanggung_jawab'],
                     'no_hp'                 => $dinas['no_hp'],
-                    'password'              => Hash::make('password'),
+                    'password'              => Hash::make($defaultPassword),
                     'role_id'               => $operatorRole->id,
                     'nama_dinas'            => $dinas['nama_dinas'],
                     'alias'                 => $dinas['alias'],

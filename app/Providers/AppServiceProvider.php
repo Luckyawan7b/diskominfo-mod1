@@ -6,6 +6,7 @@ use App\Models\MrKolomTambahan;
 use App\Models\MrRisiko;
 use App\Observers\MrKolomTambahanObserver;
 use App\Observers\MrRisikoObserver;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -23,6 +24,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         \Illuminate\Support\Facades\Schema::defaultStringLength(191);
         MrRisiko::observe(MrRisikoObserver::class);
         MrKolomTambahan::observe(MrKolomTambahanObserver::class);

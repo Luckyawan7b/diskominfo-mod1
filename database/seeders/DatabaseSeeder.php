@@ -31,8 +31,8 @@ class DatabaseSeeder extends Seeder
             RefKriteriaBiaSeeder::class,
         ]);
 
-        // ── Data dev/testing (jangan jalankan di production) ─────────────────
-        if (app()->environment(['local', 'testing'])) {
+        // ── Data dev/testing/demo expo (nonaktif di production kecuali SEED_DEMO_DATA=true)
+        if (app()->environment(['local', 'testing']) || config('app.seed_demo_data')) {
             $this->call([
                 UserSeeder::class,
                 DemoDataSeeder::class,

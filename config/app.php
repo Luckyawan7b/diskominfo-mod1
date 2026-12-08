@@ -134,4 +134,14 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Expo / Demo Seeding Controls
+    |--------------------------------------------------------------------------
+    */
+
+    'seed_demo_data' => (bool) env('SEED_DEMO_DATA', false),
+
+    'demo_user_password' => env('DEMO_USER_PASSWORD', 'password'),
+
 ];
