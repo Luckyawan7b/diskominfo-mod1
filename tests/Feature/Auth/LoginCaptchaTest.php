@@ -151,4 +151,14 @@ class LoginCaptchaTest extends TestCase
         $this->assertGuest();
         RateLimiter::clear('senior@dinas.go.id|127.0.0.1');
     }
+
+    public function test_halaman_login_merender_toggle_icon_mata_password(): void
+    {
+        $response = $this->get(route('login'));
+
+        $response->assertOk();
+        $response->assertSee('Tampilkan password', false);
+        $response->assertSee('x-bind:type', false);
+        $response->assertSee('type="button"', false);
+    }
 }

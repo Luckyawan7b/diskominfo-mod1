@@ -302,3 +302,9 @@
 [data-theme="dark"] .card-border-module-5 {
     border-color: rgba(169, 178, 245, 0.35);
 }
+
+/* Sembunyikan tombol reveal password bawaan Edge/IE agar tidak ganda dengan komponen <x-password-input> */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}

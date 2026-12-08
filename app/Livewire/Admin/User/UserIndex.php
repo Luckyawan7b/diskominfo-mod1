@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\User;
 
 use App\Models\Role;
 use App\Models\User;
+use Closure;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -52,11 +53,36 @@ class UserIndex extends Component
         $operatorRole = Role::where('name', 'operator')->first();
         $isOperator   = $this->role_id == $operatorRole?->id;
 
+        $noHpRules = $isOperator
+            ? [
+                'nullable',
+                'string',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    $trimmed = (string) preg_replace('/\s+/', ' ', trim((string) $value));
+
+                    if ($trimmed === '') {
+                        return;
+                    }
+
+                    if (preg_match('/^(?:\+62|62|0)(?:[\s-]?[0-9])+$/', $trimmed) !== 1) {
+                        $fail('Format No. HP tidak valid. Gunakan nomor HP Indonesia yang diawali 08, 628, atau +628 (contoh: 081234567890).');
+                        return;
+                    }
+
+                    $normalized = $this->normalizeNoHp($trimmed);
+
+                    if (preg_match('/^(\+62|62|0)8[1-9][0-9]{6,10}$/', $normalized) !== 1 || strlen($normalized) > 20) {
+                        $fail('Format No. HP tidak valid. Gunakan nomor HP Indonesia yang diawali 08, 628, atau +628 (contoh: 081234567890).');
+                    }
+                },
+            ]
+            : ['nullable'];
+
         $rules = [
             'name'                  => 'required|string|max:255',
             'nama_penanggung_jawab' => $isOperator ? 'required|string|max:255' : 'nullable|string|max:255',
             'email'                 => 'required|email|max:255|unique:users,email,' . $this->editingId,
-            'no_hp'                 => ['nullable', 'regex:/^(\+62|62|0)8[1-9][0-9]{6,10}$/'],
+            'no_hp'                 => $noHpRules,
             'role_id'               => 'required|exists:roles,id',
             'nama_dinas'            => $isOperator ? 'required|string|max:255' : 'nullable|string|max:255',
             'alias'                 => 'nullable|string|max:50',
@@ -68,7 +94,26 @@ class UserIndex extends Component
             $rules['password'] = 'nullable|min:6';
         }
 
-        $this->validate($rules);
+        $messages = [
+            'name.required'                  => 'Nama lengkap wajib diisi.',
+            'name.max'                       => 'Nama lengkap maksimal 255 karakter.',
+            'nama_penanggung_jawab.required' => 'Nama penanggung jawab wajib diisi.',
+            'nama_penanggung_jawab.max'      => 'Nama penanggung jawab maksimal 255 karakter.',
+            'email.required'                 => 'Email wajib diisi.',
+            'email.email'                    => 'Format email tidak valid.',
+            'email.max'                      => 'Email maksimal 255 karakter.',
+            'email.unique'                   => 'Email sudah terdaftar pada akun lain.',
+            'no_hp.string'                   => 'Format No. HP tidak valid.',
+            'role_id.required'               => 'Role wajib dipilih.',
+            'role_id.exists'                 => 'Role yang dipilih tidak valid.',
+            'nama_dinas.required'            => 'Nama perangkat daerah wajib diisi.',
+            'nama_dinas.max'                 => 'Nama perangkat daerah maksimal 255 karakter.',
+            'alias.max'                      => 'Singkatan / alias maksimal 50 karakter.',
+            'password.required'              => 'Password wajib diisi.',
+            'password.min'                   => 'Password minimal 6 karakter.',
+        ];
+
+        $this->validate($rules, $messages);
 
         $selectedRole = Role::find($this->role_id);
         // Admin tidak perlu nama_dinas/alias/penanggung_jawab
@@ -76,7 +121,8 @@ class UserIndex extends Component
         $finalNamaDinas           = $isAdmin ? null : ($this->nama_dinas ?: null);
         $finalAlias               = $isAdmin ? null : ($this->alias ?: null);
         $finalNamaPenanggungJawab = $isAdmin ? null : ($this->nama_penanggung_jawab ?: null);
-        $finalNoHp                = $isAdmin ? null : ($this->no_hp ?: null);
+        $normalizedNoHp           = $this->normalizeNoHp($this->no_hp);
+        $finalNoHp                = $isAdmin ? null : ($normalizedNoHp !== '' ? $normalizedNoHp : null);
 
         $data = [
             'name'                  => $this->name,
@@ -99,6 +145,11 @@ class UserIndex extends Component
 
         $this->showModal = false;
         session()->flash('success', 'Data User berhasil disimpan.');
+    }
+
+    private function normalizeNoHp(string $value): string
+    {
+        return (string) preg_replace('/[\s-]+/', '', trim($value));
     }
 
     public function deleteUser(int $id): void

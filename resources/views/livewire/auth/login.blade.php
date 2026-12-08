@@ -18,9 +18,12 @@
             {{-- Password --}}
             <div>
                 <label for="password" class="block text-sm font-medium text-text mb-1.5">Password</label>
-                <input wire:model="password" type="password" id="password" autocomplete="current-password"
-                    class="w-full rounded-lg border border-border bg-field px-4 py-2.5 text-text placeholder-muted text-sm focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-shadow"
-                    placeholder="••••••••">
+                <x-password-input
+                    wire:model="password"
+                    id="password"
+                    autocomplete="current-password"
+                    size="lg"
+                />
                 @error('password')
                     <p class="mt-1.5 text-sm text-danger">{{ $message }}</p>
                 @enderror

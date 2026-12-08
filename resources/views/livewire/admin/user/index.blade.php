@@ -153,8 +153,12 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-medium text-text mb-1">Password {{ $editingId ? '(Kosongkan jika tidak diubah)' : '*' }}</label>
-                        <input wire:model="password" type="password" class="w-full rounded-lg border border-border bg-field px-3 py-2 text-text text-sm focus:ring-2 focus:ring-accent focus:outline-none" placeholder="••••••••">
+                        <label for="user-password" class="block text-xs font-medium text-text mb-1">Password {{ $editingId ? '(Kosongkan jika tidak diubah)' : '*' }}</label>
+                        <x-password-input
+                            wire:model="password"
+                            id="user-password"
+                            autocomplete="new-password"
+                        />
                         @error('password') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                     </div>
 
@@ -201,12 +205,12 @@
                             @error('nama_penanggung_jawab') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-text mb-1">
+                            <label for="user-no-hp" class="block text-xs font-medium text-text mb-1">
                                 No. HP
                             </label>
-                            <input wire:model="no_hp" type="text"
+                            <input wire:model="no_hp" id="user-no-hp" type="tel" inputmode="tel"
                                 class="w-full rounded-lg border border-border bg-field px-3 py-2 text-text text-sm focus:ring-2 focus:ring-accent focus:outline-none"
-                                placeholder="08123456789">
+                                placeholder="081234567890">
                             @error('no_hp') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                         </div>
                     @endif
